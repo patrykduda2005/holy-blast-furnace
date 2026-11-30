@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://b6qa8uyhox1w3"]
+
+[ext_resource type="Texture2D" uid="uid://ccwtlcqf5sh5b" path="res://textures/Mad_square.jpg" id="1_04vms"]
+[ext_resource type="Texture2D" uid="uid://dkma6afj4tqbl" path="res://textures/hsadk.png" id="2_bc7tl"]
+
+[sub_resource type="Theme" id="Theme_xrxaf"]
+
+[node name="UI" type="Control" unique_id=1602911610]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=901129732]
+custom_minimum_size = Vector2(300, 0)
+propagate_maximum_size = false
+layout_mode = 1
+offset_left = 150.0
+offset_top = 5.0
+offset_right = 450.0
+offset_bottom = 48.0
+theme = SubResource("Theme_xrxaf")
+
+[node name="LineEdit" type="LineEdit" parent="PanelContainer" unique_id=722081687]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Name of the project"
+alignment = 1
+max_length = 60
+
+[node name="Main menu 1" type="CenterContainer" parent="." unique_id=672448618]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 69.0
+offset_bottom = 200.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main menu 1" unique_id=1160771631]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Back to menu" type="Button" parent="Main menu 1/VBoxContainer" unique_id=1672009867]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "<--"
+
+[node name="Enemies" type="Button" parent="Main menu 1/VBoxContainer" unique_id=769147655]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+icon = ExtResource("1_04vms")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Tiles" type="Button" parent="Main menu 1/VBoxContainer" unique_id=947626679]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+icon = ExtResource("2_bc7tl")
+icon_alignment = 1
+expand_icon = true
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=158307694]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = 48.0
+grow_horizontal = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer" unique_id=194386295]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Undo" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1985679877]
+layout_mode = 2
+text = "Undo"
+
+[node name="Redo" type="Button" parent="CenterContainer/HBoxContainer" unique_id=2039862340]
+layout_mode = 2
+text = "Redo"
+
+[node name="Save" type="Button" parent="CenterContainer/HBoxContainer" unique_id=621207808]
+layout_mode = 2
+text = "Save"
+
+[node name="Test" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1510570814]
+layout_mode = 2
+text = "Test"
