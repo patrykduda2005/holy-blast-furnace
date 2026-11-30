@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://b71tfpglltbpq" path="res://textures/Tilesheet.jpg" id="1_86euo"]
 [ext_resource type="Script" uid="uid://c244l2ayrpx6q" path="res://Map_creator/map_creator.gd" id="1_sd1nm"]
+[ext_resource type="PackedScene" uid="uid://b6qa8uyhox1w3" path="res://Map_creator/map_creator_ui.tscn" id="3_dpxx5"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sd1nm"]
 texture = ExtResource("1_86euo")
@@ -264,6 +265,7 @@ texture_region_size = Vector2i(64, 64)
 15:15/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_kt88w"]
+tile_size = Vector2i(64, 64)
 sources/0 = SubResource("TileSetAtlasSource_sd1nm")
 
 [sub_resource type="Curve2D" id="Curve2D_dpxx5"]
@@ -279,6 +281,16 @@ rendering_quadrant_size = 64
 curve = SubResource("Curve2D_dpxx5")
 
 [node name="Path_preview" type="Line2D" parent="." unique_id=1830273444]
+width = 6.7
 default_color = Color(0.22193986, 0.7451167, 7.70092e-07, 1)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=394699885]
+anchor_mode = 0
+limit_left = 0
+limit_top = 0
+limit_right = 1280
+limit_bottom = 720
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1284065434]
+
+[node name="UI" parent="CanvasLayer" unique_id=1602911610 instance=ExtResource("3_dpxx5")]

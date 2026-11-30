@@ -14,9 +14,12 @@ const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 @export var initial_width: int = 16
 @export var initial_height: int = 10
 
-@onready var map_layer: TileMapLayer = $MapLayer
-@onready var enemy_path: Path2D = $EnemyPath
-@onready var path_preview: Line2D = $PathPreview
+@onready var map_layer: TileMapLayer = $TileMapLayer
+@onready var enemy_path: Path2D = $Enemy_path
+@onready var path_preview: Line2D = $Path_preview
+
+@onready var camera: Camera2D = $Camera2D
+@onready var ui: Control = $CanvasLayer/UI
 
 var map_data: MapData = MapData.new()
 var current_tool: MapData.TileType = MapData.TileType.PATH
@@ -29,7 +32,10 @@ var redo_stack: Array[Dictionary] = []
 
 func _ready() -> void:
 	resize_map(initial_width, initial_height)
+	ui.zoom_changed.connect(_on_zoom_changed)
 
+func _on_zoom_changed(new_zoom: float) -> void:
+	camera.zoom = Vector2(new_zoom, new_zoom)
 
 func resize_map(width: int, height: int) -> void:
 	map_data.init_empty(width, height)

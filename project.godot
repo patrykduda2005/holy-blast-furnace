@@ -30,6 +30,10 @@ window/size/viewport_height=720
 window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 
+[editor]
+
+movie_writer/movie_file="C:/Users/marce/Videos/Godotr/Test_gry.avi"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gdstyle/plugin.cfg", "res://addons/godot-sqlite/plugin.cfg")

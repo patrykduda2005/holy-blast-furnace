@@ -2,6 +2,7 @@ extends Control
 
 var single_menu: Control
 var singleplayer_btn: Button
+var mapcreator_btn: Button
 var settings_menu: Control
 var settings_btn: Button
 var exit_btn: Button
@@ -13,6 +14,7 @@ func _ready() -> void:
 	single_menu = $"Singleplayer layout"
 	singleplayer_btn = $"Main menu layout/VBoxContainer/Singleplayer"
 	single_menu.visible = false
+	mapcreator_btn = $"Main menu layout/VBoxContainer/Map Creator"
 	settings_menu = $"Settings layout"
 	settings_btn = $"Main menu layout/VBoxContainer/Settings"
 	settings_menu.visible = false
@@ -22,6 +24,7 @@ func _ready() -> void:
 	
 	#akcja	
 	singleplayer_btn.pressed.connect(_on_singleplayer_pressed)
+	mapcreator_btn.pressed.connect(_on_map_creator_pressed)
 	settings_btn.pressed.connect(_on_settings_button_pressed)
 	exit_btn.pressed.connect(_on_exit_pressed)
 	
@@ -45,6 +48,15 @@ func _on_level_button_pressed(level_name: String) -> void:
 		Globals.menu_on = false
 	else:
 		print("Scena jeszcze nie istnieje: ", scene_path)
+
+#Kreator mapy
+func _on_map_creator_pressed() -> void:
+	var map_creator: String = "res://Map_creator/map_creator.tscn"
+	if ResourceLoader.exists(map_creator):
+		get_tree().change_scene_to_file(map_creator)
+		Globals.menu_on = false
+	else:
+		print("Błąd :O")
 
 #Ustawienia
 func _on_settings_button_pressed() -> void:

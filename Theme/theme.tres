@@ -29,7 +29,11 @@ content_margin_right = 10.0
 content_margin_bottom = 10.0
 texture = ExtResource("3_5x85k")
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sd1nm"]
+texture = ExtResource("1_jpedm")
+
 [resource]
 Button/styles/hover = SubResource("StyleBoxTexture_lqevh")
 Button/styles/normal = SubResource("StyleBoxTexture_jpedm")
 Button/styles/pressed = SubResource("StyleBoxTexture_5o4d0")
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_sd1nm")

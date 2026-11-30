@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://b6qa8uyhox1w3"]
 
 [ext_resource type="Texture2D" uid="uid://ccwtlcqf5sh5b" path="res://textures/Mad_square.jpg" id="1_04vms"]
+[ext_resource type="Script" uid="uid://1w03k7x5kasf" path="res://Map_creator/map_creator_ui.gd" id="1_w7csq"]
 [ext_resource type="Texture2D" uid="uid://dkma6afj4tqbl" path="res://textures/hsadk.png" id="2_bc7tl"]
+[ext_resource type="Texture2D" uid="uid://01aww8j3diby" path="res://textures/check_box_disaproved.png" id="3_bc7tl"]
 
 [sub_resource type="Theme" id="Theme_xrxaf"]
 
@@ -12,8 +14,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_w7csq")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=901129732]
+[node name="Project name box" type="PanelContainer" parent="." unique_id=901129732]
 custom_minimum_size = Vector2(300, 0)
 propagate_maximum_size = false
 layout_mode = 1
@@ -22,13 +26,15 @@ offset_top = 5.0
 offset_right = 450.0
 offset_bottom = 48.0
 theme = SubResource("Theme_xrxaf")
+metadata/_edit_use_anchors_ = true
 
-[node name="LineEdit" type="LineEdit" parent="PanelContainer" unique_id=722081687]
+[node name="LineEdit" type="LineEdit" parent="Project name box" unique_id=722081687]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 placeholder_text = "Name of the project"
 alignment = 1
 max_length = 60
+flat = true
 
 [node name="Main menu 1" type="CenterContainer" parent="." unique_id=672448618]
 layout_mode = 0
@@ -36,6 +42,7 @@ offset_left = 5.0
 offset_top = 5.0
 offset_right = 69.0
 offset_bottom = 200.0
+metadata/_edit_use_anchors_ = true
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Main menu 1" unique_id=1160771631]
 custom_minimum_size = Vector2(64, 64)
@@ -91,3 +98,98 @@ text = "Save"
 [node name="Test" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1510570814]
 layout_mode = 2
 text = "Test"
+
+[node name="Kafelki" type="PanelContainer" parent="." unique_id=885790103]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.88472223
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = -125.0
+offset_right = 509.0
+offset_bottom = -5.0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Kafelki" unique_id=2014526825]
+layout_mode = 2
+
+[node name="TextureButton" type="TextureButton" parent="Kafelki/HBoxContainer" unique_id=1790712419]
+layout_mode = 2
+stretch_mode = 1
+
+[node name="Check lista" type="PanelContainer" parent="." unique_id=1064184164]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.98515624
+anchor_top = 0.90694445
+anchor_right = 1.0
+anchor_bottom = 1.0000001
+offset_left = -181.0
+offset_top = -125.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Check lista" unique_id=175983430]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+offset_transform_position = Vector2(24.58, 46.26)
+
+[node name="Spawner" type="HBoxContainer" parent="Check lista/VBoxContainer" unique_id=1493859649]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Check lista/VBoxContainer/Spawner" unique_id=2012680615]
+layout_mode = 2
+texture = ExtResource("3_bc7tl")
+expand_mode = 2
+
+[node name="Label" type="Label" parent="Check lista/VBoxContainer/Spawner" unique_id=468947804]
+layout_mode = 2
+text = "Spawner"
+
+[node name="Wielki piec" type="HBoxContainer" parent="Check lista/VBoxContainer" unique_id=137768985]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Check lista/VBoxContainer/Wielki piec" unique_id=768216814]
+layout_mode = 2
+texture = ExtResource("3_bc7tl")
+expand_mode = 2
+
+[node name="Label" type="Label" parent="Check lista/VBoxContainer/Wielki piec" unique_id=2100744372]
+layout_mode = 2
+text = "Blast Furnace"
+
+[node name="Path" type="HBoxContainer" parent="Check lista/VBoxContainer" unique_id=1785650154]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Check lista/VBoxContainer/Path" unique_id=1680806255]
+layout_mode = 2
+texture = ExtResource("3_bc7tl")
+expand_mode = 2
+
+[node name="Label" type="Label" parent="Check lista/VBoxContainer/Path" unique_id=1220383460]
+layout_mode = 2
+text = "Path"
+
+[node name="VSlider" type="VSlider" parent="." unique_id=1654611984]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_top = -192.0
+offset_right = -10.0
+offset_bottom = 152.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 0
+min_value = 0.5
+max_value = 2.5
+step = 0.05
+value = 1.0
