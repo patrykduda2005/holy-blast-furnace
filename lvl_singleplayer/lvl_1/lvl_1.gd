@@ -17,3 +17,8 @@ func _on_player_died() -> void:
 	if hp_label:
 		hp_label.text = "HP Pieca: 0 / %d - PIEC ZNISZCZONY!" % int(Globals.max_player_hp)
 	get_tree().paused = true
+
+
+func _exit_tree() -> void:
+	if TowerFactory.towerNode == self:
+		TowerFactory.towerNode = null

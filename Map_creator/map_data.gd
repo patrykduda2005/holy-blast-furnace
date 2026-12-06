@@ -158,3 +158,25 @@ static func from_json_string(json_str: String) -> MapData:
 	data.base_pos = Vector2i(int(parsed["base"][0]), int(parsed["base"][1]))
 	data.validate()
 	return data
+	
+	
+func resize(new_width: int, new_height: int) -> void:
+	size = Vector2i(clampi(new_width, 3, 100), clampi(new_height, 3, 100))
+	var to_remove: Array[Vector2i] = []
+	for pos: Vector2i in grid:
+		if pos.x >= size.x or pos.y >= size.y:
+			to_remove.append(pos)
+	
+	for pos: Vector2i in to_remove:
+		grid.erase(pos)
+	
+	for x: int in range(size.x):
+		for y: int in range(size.y):
+			var pos := Vector2i(x, y)
+			if not grid.has(pos):
+				grid[pos] = TileType.EMPTY
+	
+	if spawn_pos.x >= size.x or spawn_pos.y >= size.y:
+		spawn_pos = Vector2i(-1, -1)
+	if base_pos.x >= size.x or base_pos.y >= size.y:
+		base_pos = Vector2i(-1, -1)

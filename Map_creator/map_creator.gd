@@ -21,6 +21,9 @@ const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 @onready var camera: Camera2D = $Camera2D
 @onready var ui: Control = $CanvasLayer/UI
 
+@export var pan_speed: float = 500.0
+var _is_panning: bool = false
+
 var map_data: MapData = MapData.new()
 var current_tool: MapData.TileType = MapData.TileType.PATH
 var is_painting: bool = false
@@ -30,9 +33,12 @@ var undo_stack: Array[Dictionary] = []
 var redo_stack: Array[Dictionary] = []
 
 
+
 func _ready() -> void:
 	resize_map(initial_width, initial_height)
 	ui.zoom_changed.connect(_on_zoom_changed)
+	ui.set_map_size_values(map_data.size.x, map_data.size.y)
+	ui.map_size_applied.connect(_on_map_size_applied)
 
 func _on_zoom_changed(new_zoom: float) -> void:
 	camera.zoom = Vector2(new_zoom, new_zoom)
@@ -47,6 +53,18 @@ func resize_map(width: int, height: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		_is_panning = event.pressed
+		return
+
+	if event is InputEventMouseMotion and _is_panning:
+		# Zabezpieczenie na wypadek puszczenia PPM nad panelem UI
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			_is_panning = false
+			return
+		camera.position -= event.relative / camera.zoom
+		return
+	
 	# Wybór narzędzia klawiszami 1-5 (tymczasowo zamiast UI)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.ctrl_pressed and event.keycode == KEY_Z:
@@ -156,3 +174,26 @@ func _debug_save() -> void:
 		print("Nie można zapisać — brakuje elementów: ", status)
 		return
 	print("JSON gotowy do SQLite:\n", map_data.to_json_string())
+
+func _on_map_size_applied(new_width: int, new_height: int) -> void:
+	map_data.resize(new_width, new_height)
+	ui.set_map_size_values(map_data.size.x, map_data.size.y)
+	_redraw_all()
+	_update_validation()
+	_center_camera()
+
+
+func _center_camera() -> void:
+	if map_layer.tile_set == null:
+		return
+	var tile_size: Vector2i = map_layer.tile_set.tile_size
+	camera.position = Vector2(map_data.size.x * tile_size.x, map_data.size.y * tile_size.y) * 0.5
+
+
+func _process(delta: float) -> void:
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	
+	var move_dir: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if move_dir != Vector2.ZERO:
+		camera.posiotion += move_dir * (pan_speed / camera.zoom.x) * delta

@@ -7,6 +7,8 @@
 
 [sub_resource type="Theme" id="Theme_xrxaf"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
+
 [node name="UI" type="Control" unique_id=1602911610]
 layout_mode = 3
 anchors_preset = 15
@@ -193,3 +195,67 @@ min_value = 0.5
 max_value = 2.5
 step = 0.05
 value = 1.0
+
+[node name="Set size" type="PanelContainer" parent="." unique_id=652304274]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.82890624
+anchor_top = 0.90694445
+anchor_right = 0.84375
+anchor_bottom = 1.0000001
+offset_left = -181.0
+offset_top = -125.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Set size" unique_id=635460079]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 35
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 35
+
+[node name="GridContainer" type="GridContainer" parent="Set size/MarginContainer" unique_id=1633409705]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+columns = 2
+
+[node name="Label" type="Label" parent="Set size/MarginContainer/GridContainer" unique_id=206396800]
+layout_mode = 2
+offset_transform_position = Vector2(-25, 10)
+text = "X axis:"
+label_settings = SubResource("LabelSettings_xrxaf")
+uppercase = true
+
+[node name="X" type="LineEdit" parent="Set size/MarginContainer/GridContainer" unique_id=1219582875]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+placeholder_text = "X"
+alignment = 1
+max_length = 2
+flat = true
+
+[node name="Label2" type="Label" parent="Set size/MarginContainer/GridContainer" unique_id=198482847]
+layout_mode = 2
+offset_transform_position = Vector2(-25, 10)
+text = "Y: axis"
+label_settings = SubResource("LabelSettings_xrxaf")
+uppercase = true
+
+[node name="Y" type="LineEdit" parent="Set size/MarginContainer/GridContainer" unique_id=1358713886]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Y"
+alignment = 1
+max_length = 2
+flat = true
+
+[node name="Button" type="Button" parent="Set size/MarginContainer/GridContainer" unique_id=492960435]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "Apply"
