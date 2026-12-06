@@ -19,6 +19,11 @@ func _ready() -> void:
 	x_input.text_submitted.connect(_on_size_text_submitted)
 	y_input.text_submitted.connect(_on_size_text_submitted)
 	apply_button.pressed.connect(_on_apply_pressed)
+	
+	for node: Node in find_children("*", "", true, false):
+		if node is BaseButton or node is Slider:
+			(node as Control).focus_mode = Control.FOCUS_NONE
+	
 
 func _on_back_button_pressed() ->void:
 	var scene_path: String = "res://Menu/Menu.tscn"

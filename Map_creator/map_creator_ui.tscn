@@ -32,6 +32,7 @@ metadata/_edit_use_anchors_ = true
 
 [node name="LineEdit" type="LineEdit" parent="Project name box" unique_id=722081687]
 layout_mode = 2
+focus_mode = 1
 theme_override_font_sizes/font_size = 15
 placeholder_text = "Name of the project"
 alignment = 1
@@ -54,11 +55,13 @@ theme_override_constants/separation = 15
 [node name="Back to menu" type="Button" parent="Main menu 1/VBoxContainer" unique_id=1672009867]
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
+focus_mode = 0
 text = "<--"
 
 [node name="Enemies" type="Button" parent="Main menu 1/VBoxContainer" unique_id=769147655]
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
+focus_mode = 0
 icon = ExtResource("1_04vms")
 icon_alignment = 1
 expand_icon = true
@@ -66,6 +69,7 @@ expand_icon = true
 [node name="Tiles" type="Button" parent="Main menu 1/VBoxContainer" unique_id=947626679]
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
+focus_mode = 0
 icon = ExtResource("2_bc7tl")
 icon_alignment = 1
 expand_icon = true
@@ -87,18 +91,22 @@ theme_override_constants/separation = 20
 
 [node name="Undo" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1985679877]
 layout_mode = 2
+focus_mode = 0
 text = "Undo"
 
 [node name="Redo" type="Button" parent="CenterContainer/HBoxContainer" unique_id=2039862340]
 layout_mode = 2
+focus_mode = 0
 text = "Redo"
 
 [node name="Save" type="Button" parent="CenterContainer/HBoxContainer" unique_id=621207808]
 layout_mode = 2
+focus_mode = 0
 text = "Save"
 
 [node name="Test" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1510570814]
 layout_mode = 2
+focus_mode = 0
 text = "Test"
 
 [node name="Kafelki" type="PanelContainer" parent="." unique_id=885790103]
@@ -118,6 +126,7 @@ layout_mode = 2
 
 [node name="TextureButton" type="TextureButton" parent="Kafelki/HBoxContainer" unique_id=1790712419]
 layout_mode = 2
+focus_mode = 0
 stretch_mode = 1
 
 [node name="Check lista" type="PanelContainer" parent="." unique_id=1064184164]
@@ -190,7 +199,7 @@ offset_right = -10.0
 offset_bottom = 152.0
 grow_horizontal = 0
 grow_vertical = 2
-focus_mode = 0
+focus_mode = 1
 min_value = 0.5
 max_value = 2.5
 step = 0.05
@@ -233,6 +242,7 @@ uppercase = true
 
 [node name="X" type="LineEdit" parent="Set size/MarginContainer/GridContainer" unique_id=1219582875]
 layout_mode = 2
+focus_mode = 1
 theme_override_font_sizes/font_size = 15
 placeholder_text = "X"
 alignment = 1
@@ -248,6 +258,7 @@ uppercase = true
 
 [node name="Y" type="LineEdit" parent="Set size/MarginContainer/GridContainer" unique_id=1358713886]
 layout_mode = 2
+focus_mode = 1
 theme_override_font_sizes/font_size = 15
 placeholder_text = "Y"
 alignment = 1
@@ -258,4 +269,5 @@ flat = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+focus_mode = 1
 text = "Apply"

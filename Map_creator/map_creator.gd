@@ -21,7 +21,7 @@ const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 @onready var camera: Camera2D = $Camera2D
 @onready var ui: Control = $CanvasLayer/UI
 
-@export var pan_speed: float = 500.0
+@export var pan_speed: float = 750.0
 var _is_panning: bool = false
 
 var map_data: MapData = MapData.new()
@@ -58,10 +58,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and _is_panning:
-		# Zabezpieczenie na wypadek puszczenia PPM nad panelem UI
-		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-			_is_panning = false
-			return
 		camera.position -= event.relative / camera.zoom
 		return
 	
@@ -189,11 +185,17 @@ func _center_camera() -> void:
 	var tile_size: Vector2i = map_layer.tile_set.tile_size
 	camera.position = Vector2(map_data.size.x * tile_size.x, map_data.size.y * tile_size.y) * 0.5
 
+var show_f1: bool = false
 
 func _process(delta: float) -> void:
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	
+	if Input.is_key_pressed(KEY_F1):
+		show_f1 = !show_f1
+	if show_f1:
+			print("focus=", get_viewport().gui_get_focus_owner(), " zoom=", camera.zoom, " pos=", camera.position, " panning=", _is_panning)
+
 	var move_dir: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if move_dir != Vector2.ZERO:
-		camera.posiotion += move_dir * (pan_speed / camera.zoom.x) * delta
+		camera.position += move_dir * (pan_speed / camera.zoom.x) * delta
