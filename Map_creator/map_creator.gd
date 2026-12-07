@@ -14,6 +14,15 @@ const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 	MapData.TileType.BASE: Vector2i(3, 0),
 }
 
+var ROAD_LAYER_TILES: Array[MapData.TileType] = [
+	MapData.TileType.PATH0,
+	MapData.TileType.PATH1,
+	MapData.TileType.PATH2,
+	MapData.TileType.PATH3,
+	MapData.TileType.PATH4,
+	MapData.TileType.PATH5,
+]
+
 @export var initial_width: int = 16
 @export var initial_height: int = 10
 
@@ -33,6 +42,7 @@ var current_tool: MapData.TileType = MapData.TileType.EMPTY
 var is_painting: bool = false
 var stroke_changed: bool = false
 
+#@onready var undo_btn: Button = ui.
 var undo_stack: Array[Dictionary] = []
 var redo_stack: Array[Dictionary] = []
 
@@ -55,7 +65,6 @@ func _ready() -> void:
 	ui.set_map_size_values(map_data.size.x, map_data.size.y)
 	ui.map_size_applied.connect(_on_map_size_applied)
 	ui.setup_tile_palette(map_layer.tile_set, TILE_ATLAS_COORDS, TILE_NAMES)
-	ui.setup_tile_palette(road_layer.tile_set, TILE_ATLAS_COORDS, TILE_NAMES)
 	ui.tile_selected.connect(_on_tile_selected)
 	ui.set_selected_tile(current_tool)
 
@@ -96,32 +105,37 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and is_painting:
 		_paint_under_mouse()
 
-
 func _paint_under_mouse() -> void:
 	var local_pos := map_layer.to_local(get_global_mouse_position())
 	var cell := map_layer.local_to_map(local_pos)
-	
+
 	if map_data.set_tile(cell, current_tool):
 		stroke_changed = true
 		_redraw_all()
 		_update_validation()
 
-
 func _redraw_all() -> void:
 	map_layer.clear()
-	for pos: Vector2i in map_data.grid:
-		var tile_type := map_data.grid[pos]
-		var atlas_coord: Vector2i = TILE_ATLAS_COORDS.get(tile_type, Vector2i(0, 0))
-		map_layer.set_cell(pos, 0, atlas_coord)
+	road_layer.clear()
 
+	var floor_coord: Vector2i = TILE_ATLAS_COORDS.get(MapData.TileType.EMPTY, Vector2i(0, 0))
+
+	for pos: Vector2i in map_data.grid:
+		var tile_type: MapData.TileType = map_data.grid[pos]
+		var atlas_coord: Vector2i = TILE_ATLAS_COORDS.get(tile_type, floor_coord)
+
+		if tile_type in ROAD_LAYER_TILES:
+			map_layer.set_cell(pos, 0, floor_coord)
+			road_layer.set_cell(pos, 0, atlas_coord)
+		else:
+			map_layer.set_cell(pos, 0, atlas_coord)
 
 func _update_validation() -> void:
 	var status := map_data.validate()
 	_rebuild_path2d()
 	if ui != null:
 		ui.update_validation(status)
-	print("Walidacja: ", status)
-
+	#print("Walidacja: ", status)
 
 func _rebuild_path2d() -> void:
 	var curve := Curve2D.new()
@@ -183,7 +197,6 @@ func _on_map_size_applied(new_width: int, new_height: int) -> void:
 	_redraw_all()
 	_update_validation()
 	_center_camera()
-
 
 func _center_camera() -> void:
 	if map_layer.tile_set == null:

@@ -29,6 +29,20 @@ content_margin_right = 10.0
 content_margin_bottom = 10.0
 texture = ExtResource("3_5x85k")
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1ff8e"]
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+texture = ExtResource("1_uh52q")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uh52q"]
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+texture = ExtResource("1_uh52q")
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sd1nm"]
 texture = ExtResource("1_jpedm")
 
@@ -36,4 +50,6 @@ texture = ExtResource("1_jpedm")
 Button/styles/hover = SubResource("StyleBoxTexture_lqevh")
 Button/styles/normal = SubResource("StyleBoxTexture_jpedm")
 Button/styles/pressed = SubResource("StyleBoxTexture_5o4d0")
+Label/styles/focus = SubResource("StyleBoxTexture_1ff8e")
+Label/styles/normal = SubResource("StyleBoxTexture_uh52q")
 PanelContainer/styles/panel = SubResource("StyleBoxTexture_sd1nm")

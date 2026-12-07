@@ -124,12 +124,10 @@ func setup_tile_palette(tile_set: TileSet, tile_coords: Dictionary, tile_names: 
 		tile_palette_container.add_child(btn)
 		_tile_buttons[tile_type] = btn
 
-
 func set_selected_tile(tile_type: MapData.TileType) -> void:
 	if _tile_buttons.has(tile_type):
 		var btn: Button = _tile_buttons[tile_type] as Button
 		btn.set_pressed_no_signal(true)
-
 
 func _on_tile_button_pressed(tile_type: MapData.TileType) -> void:
 	tile_selected.emit(tile_type)

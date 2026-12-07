@@ -21,6 +21,8 @@ VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_4n7q5")
 VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_w4os3")
 VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_c8qlv")
 
+[sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
+
 [node name="Control" type="Control" unique_id=1602911610]
 layout_mode = 3
 anchors_preset = 15
@@ -237,6 +239,37 @@ popup/item_0/text = "1920x1080p"
 popup/item_0/id = 0
 popup/item_1/text = "800x600p"
 popup/item_1/id = 1
+
+[node name="Map Creator Label" type="Label" parent="." unique_id=460901702]
+visible = false
+layout_mode = 0
+offset_left = 545.0
+offset_top = 59.845
+offset_right = 745.0
+offset_bottom = 109.84502
+text = "MAP CREATOR"
+label_settings = SubResource("LabelSettings_xrxaf")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Map Creator Layout" type="ScrollContainer" parent="." unique_id=149675255]
+visible = false
+layout_mode = 0
+offset_left = 384.0
+offset_top = 120.0
+offset_right = 909.0
+offset_bottom = 530.0
+theme = SubResource("Theme_t42ln")
+draw_focus_border = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Map Creator Layout" unique_id=748542770]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="New map" type="Button" parent="Map Creator Layout/VBoxContainer" unique_id=799626542]
+layout_mode = 2
+text = "NEW MAP"
 
 [node name="SaveSettingsButton" type="Button" parent="." unique_id=925464891]
 visible = false
