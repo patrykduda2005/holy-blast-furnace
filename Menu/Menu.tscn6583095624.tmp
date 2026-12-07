@@ -1,0 +1,248 @@
+[gd_scene format=3 uid="uid://574ung7kdpsg"]
+
+[ext_resource type="Script" uid="uid://bdqmhm852qcnw" path="res://Menu/settings.gd" id="1_e56cd"]
+[ext_resource type="Texture2D" uid="uid://km6t2guc3h3l" path="res://textures/Basic_map_1.jpg" id="1_jf1j2"]
+[ext_resource type="Script" uid="uid://bic5mkvyvl436" path="res://Menu/menu.gd" id="1_u03px"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_esslf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kp23a"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4n7q5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_w4os3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c8qlv"]
+
+[sub_resource type="Theme" id="Theme_t42ln"]
+VScrollBar/styles/grabber = SubResource("StyleBoxLine_esslf")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_kp23a")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_4n7q5")
+VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_w4os3")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_c8qlv")
+
+[node name="Control" type="Control" unique_id=1602911610]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_u03px")
+
+[node name="ColorRect" type="TextureRect" parent="." unique_id=251702207]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -800.0
+offset_top = -448.0
+offset_right = 800.0
+offset_bottom = 448.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_jf1j2")
+
+[node name="Main menu layout" type="CenterContainer" parent="." unique_id=672448618]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 192.0
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main menu layout" unique_id=1160771631]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Singleplayer" type="Button" parent="Main menu layout/VBoxContainer" unique_id=1672009867]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Singleplayer"
+
+[node name="Multiplayer" type="Button" parent="Main menu layout/VBoxContainer" unique_id=1130407961]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Muliplayer"
+
+[node name="Map Creator" type="Button" parent="Main menu layout/VBoxContainer" unique_id=205573515]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Map Creator"
+
+[node name="Settings" type="Button" parent="Main menu layout/VBoxContainer" unique_id=1990273734]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Settings"
+
+[node name="Exit" type="Button" parent="Main menu layout/VBoxContainer" unique_id=136615863]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Exit"
+
+[node name="Singleplayer layout" type="CenterContainer" parent="." unique_id=1465223162]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 384.0
+offset_top = 120.0
+offset_right = -243.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GridContainer" type="GridContainer" parent="Singleplayer layout" unique_id=524025493]
+layout_mode = 2
+theme_override_constants/h_separation = 50
+theme_override_constants/v_separation = 50
+columns = 5
+
+[node name="lvl_1" type="Button" parent="Singleplayer layout/GridContainer" unique_id=564941102]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "1"
+
+[node name="lvl_2" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1495004972]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "2"
+
+[node name="lvl_3" type="Button" parent="Singleplayer layout/GridContainer" unique_id=654914480]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "3"
+
+[node name="lvl_4" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1201139560]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "4"
+
+[node name="lvl_5" type="Button" parent="Singleplayer layout/GridContainer" unique_id=859435555]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "5"
+
+[node name="lvl_6" type="Button" parent="Singleplayer layout/GridContainer" unique_id=675608571]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "6"
+
+[node name="lvl_7" type="Button" parent="Singleplayer layout/GridContainer" unique_id=169589774]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "7"
+
+[node name="lvl_8" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1965233776]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "8"
+
+[node name="lvl_9" type="Button" parent="Singleplayer layout/GridContainer" unique_id=78161536]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "9"
+
+[node name="lvl_10" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1223790963]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "10"
+
+[node name="lvl_11" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1417095115]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "11"
+
+[node name="lvl_12" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1651097174]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "12"
+
+[node name="lvl_13" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1701519750]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "13"
+
+[node name="lvl_14" type="Button" parent="Singleplayer layout/GridContainer" unique_id=765246823]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "14"
+
+[node name="lvl_15" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1042040640]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "15"
+
+[node name="lvl_16" type="Button" parent="Singleplayer layout/GridContainer" unique_id=2004558303]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "16"
+
+[node name="lvl_17" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1507000631]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "17"
+
+[node name="lvl_18" type="Button" parent="Singleplayer layout/GridContainer" unique_id=646774546]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "18"
+
+[node name="lvl_19" type="Button" parent="Singleplayer layout/GridContainer" unique_id=626272796]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "19"
+
+[node name="lvl_20" type="Button" parent="Singleplayer layout/GridContainer" unique_id=78905736]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "20"
+
+[node name="Settings layout" type="ScrollContainer" parent="." unique_id=1854653221]
+visible = false
+layout_mode = 0
+offset_left = 384.0
+offset_top = 120.0
+offset_right = 909.0
+offset_bottom = 530.0
+theme = SubResource("Theme_t42ln")
+draw_focus_border = true
+script = ExtResource("1_e56cd")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Settings layout" unique_id=837933903]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Window" type="MenuButton" parent="Settings layout/VBoxContainer" unique_id=1518342069]
+layout_mode = 2
+text = "Screen
+"
+alignment = 0
+item_count = 3
+popup/item_0/text = "Fullscreen"
+popup/item_0/id = 0
+popup/item_1/text = "Windowed"
+popup/item_1/id = 1
+popup/item_2/text = "Borderless Windowed"
+popup/item_2/id = 2
+
+[node name="Resolution" type="MenuButton" parent="Settings layout/VBoxContainer" unique_id=2002807437]
+layout_mode = 2
+text = "Resolution"
+alignment = 0
+item_count = 2
+popup/item_0/text = "1920x1080p"
+popup/item_0/id = 0
+popup/item_1/text = "800x600p"
+popup/item_1/id = 1
+
+[node name="SaveSettingsButton" type="Button" parent="." unique_id=925464891]
+visible = false
+layout_mode = 0
+offset_left = 408.0
+offset_top = 560.0
+offset_right = 468.0
+offset_bottom = 595.0
+text = "Save"

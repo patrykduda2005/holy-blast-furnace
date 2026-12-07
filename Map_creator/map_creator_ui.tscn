@@ -1,0 +1,289 @@
+[gd_scene format=3 uid="uid://b6qa8uyhox1w3"]
+
+[ext_resource type="Texture2D" uid="uid://ccwtlcqf5sh5b" path="res://textures/Mad_square.jpg" id="1_04vms"]
+[ext_resource type="Script" uid="uid://1w03k7x5kasf" path="res://Map_creator/map_creator_ui.gd" id="1_w7csq"]
+[ext_resource type="Texture2D" uid="uid://dkma6afj4tqbl" path="res://textures/hsadk.png" id="2_bc7tl"]
+[ext_resource type="Texture2D" uid="uid://01aww8j3diby" path="res://textures/check_box_disaproved.png" id="3_bc7tl"]
+
+[sub_resource type="Theme" id="Theme_xrxaf"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
+
+[node name="UI" type="Control" unique_id=1602911610 node_paths=PackedStringArray("tile_palette_container", "val_spawner", "val_furnace", "val_path", "project_name_input", "undo_button", "redo_button", "save_button", "test_button")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_w7csq")
+tile_palette_container = NodePath("Kafelki/MarginContainer/ScrollContainer/HBoxContainer")
+val_spawner = NodePath("Check lista/VBoxContainer/Spawner/TextureRect")
+val_furnace = NodePath("Check lista/VBoxContainer/Wielki piec/TextureRect")
+val_path = NodePath("Check lista/VBoxContainer/Path/TextureRect")
+project_name_input = NodePath("Project name box/LineEdit")
+undo_button = NodePath("CenterContainer/HBoxContainer/Undo")
+redo_button = NodePath("CenterContainer/HBoxContainer/Redo")
+save_button = NodePath("CenterContainer/HBoxContainer/Save")
+test_button = NodePath("CenterContainer/HBoxContainer/Test")
+
+[node name="Project name box" type="PanelContainer" parent="." unique_id=901129732]
+custom_minimum_size = Vector2(300, 0)
+propagate_maximum_size = false
+layout_mode = 1
+offset_left = 150.0
+offset_top = 5.0
+offset_right = 450.0
+offset_bottom = 48.0
+theme = SubResource("Theme_xrxaf")
+metadata/_edit_use_anchors_ = true
+
+[node name="LineEdit" type="LineEdit" parent="Project name box" unique_id=722081687]
+layout_mode = 2
+focus_mode = 1
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Name of the project"
+alignment = 1
+max_length = 60
+flat = true
+
+[node name="Main menu 1" type="CenterContainer" parent="." unique_id=672448618]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 69.0
+offset_bottom = 200.0
+metadata/_edit_use_anchors_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main menu 1" unique_id=1160771631]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Back to menu" type="Button" parent="Main menu 1/VBoxContainer" unique_id=1672009867]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+focus_mode = 0
+text = "<--"
+
+[node name="Enemies" type="Button" parent="Main menu 1/VBoxContainer" unique_id=769147655]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("1_04vms")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Tiles" type="Button" parent="Main menu 1/VBoxContainer" unique_id=947626679]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("2_bc7tl")
+icon_alignment = 1
+expand_icon = true
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=158307694]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = 48.0
+grow_horizontal = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer" unique_id=194386295]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Undo" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1985679877]
+layout_mode = 2
+focus_mode = 0
+text = "Undo"
+
+[node name="Redo" type="Button" parent="CenterContainer/HBoxContainer" unique_id=2039862340]
+layout_mode = 2
+focus_mode = 0
+text = "Redo"
+
+[node name="Save" type="Button" parent="CenterContainer/HBoxContainer" unique_id=621207808]
+layout_mode = 2
+focus_mode = 0
+text = "Save"
+
+[node name="Test" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1510570814]
+layout_mode = 2
+focus_mode = 0
+text = "Test"
+
+[node name="Kafelki" type="PanelContainer" parent="." unique_id=885790103]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.88472223
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = -125.0
+offset_right = 509.0
+offset_bottom = -5.0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Kafelki" unique_id=1870493487]
+layout_mode = 2
+theme_override_constants/margin_left = 43
+theme_override_constants/margin_top = 39
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 41
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Kafelki/MarginContainer" unique_id=1489292038]
+layout_mode = 2
+vertical_scroll_mode = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Kafelki/MarginContainer/ScrollContainer" unique_id=1229012052]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Check lista" type="PanelContainer" parent="." unique_id=1064184164]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.98515624
+anchor_top = 0.90694445
+anchor_right = 1.0
+anchor_bottom = 1.0000001
+offset_left = -181.0
+offset_top = -125.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Check lista" unique_id=175983430]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+offset_transform_position = Vector2(24.58, 46.26)
+
+[node name="Spawner" type="HBoxContainer" parent="Check lista/VBoxContainer" unique_id=1493859649]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Check lista/VBoxContainer/Spawner" unique_id=2012680615]
+layout_mode = 2
+texture = ExtResource("3_bc7tl")
+expand_mode = 2
+
+[node name="Label" type="Label" parent="Check lista/VBoxContainer/Spawner" unique_id=468947804]
+layout_mode = 2
+text = "Spawner"
+
+[node name="Wielki piec" type="HBoxContainer" parent="Check lista/VBoxContainer" unique_id=137768985]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Check lista/VBoxContainer/Wielki piec" unique_id=768216814]
+layout_mode = 2
+texture = ExtResource("3_bc7tl")
+expand_mode = 2
+
+[node name="Label" type="Label" parent="Check lista/VBoxContainer/Wielki piec" unique_id=2100744372]
+layout_mode = 2
+text = "Blast Furnace"
+
+[node name="Path" type="HBoxContainer" parent="Check lista/VBoxContainer" unique_id=1785650154]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Check lista/VBoxContainer/Path" unique_id=1680806255]
+layout_mode = 2
+texture = ExtResource("3_bc7tl")
+expand_mode = 2
+
+[node name="Label" type="Label" parent="Check lista/VBoxContainer/Path" unique_id=1220383460]
+layout_mode = 2
+text = "Path"
+
+[node name="VSlider" type="VSlider" parent="." unique_id=1654611984]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_top = -192.0
+offset_right = -10.0
+offset_bottom = 152.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 1
+min_value = 0.5
+max_value = 2.5
+step = 0.05
+value = 1.0
+
+[node name="Set size" type="PanelContainer" parent="." unique_id=652304274]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.82890624
+anchor_top = 0.90694445
+anchor_right = 0.84375
+anchor_bottom = 1.0000001
+offset_left = -181.0
+offset_top = -125.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Set size" unique_id=635460079]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 35
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 35
+
+[node name="GridContainer" type="GridContainer" parent="Set size/MarginContainer" unique_id=1633409705]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+columns = 2
+
+[node name="Label" type="Label" parent="Set size/MarginContainer/GridContainer" unique_id=206396800]
+layout_mode = 2
+offset_transform_position = Vector2(-25, 10)
+text = "X axis:"
+label_settings = SubResource("LabelSettings_xrxaf")
+uppercase = true
+
+[node name="X" type="LineEdit" parent="Set size/MarginContainer/GridContainer" unique_id=1219582875]
+layout_mode = 2
+focus_mode = 1
+theme_override_font_sizes/font_size = 15
+placeholder_text = "X"
+alignment = 1
+max_length = 2
+flat = true
+
+[node name="Label2" type="Label" parent="Set size/MarginContainer/GridContainer" unique_id=198482847]
+layout_mode = 2
+offset_transform_position = Vector2(-25, 10)
+text = "Y: axis"
+label_settings = SubResource("LabelSettings_xrxaf")
+uppercase = true
+
+[node name="Y" type="LineEdit" parent="Set size/MarginContainer/GridContainer" unique_id=1358713886]
+layout_mode = 2
+focus_mode = 1
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Y"
+alignment = 1
+max_length = 2
+flat = true
+
+[node name="Button" type="Button" parent="Set size/MarginContainer/GridContainer" unique_id=492960435]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+focus_mode = 1
+text = "Apply"

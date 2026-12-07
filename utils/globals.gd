@@ -11,6 +11,8 @@ var minimal_enemy_speed: int = -20
 var player_hp: float = 500.0
 var max_player_hp: float = 500.0
 
+var current_custom_map_name: String = ""
+
 func _ready() -> void:
 	timer = Timer.new()
 	timer.wait_time = 1.0      

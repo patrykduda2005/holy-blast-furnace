@@ -27,6 +27,8 @@ func getFistEnemyInRange(origin: Vector2, range: float) -> Variant:
 	
 func plsKill(victim: Variant) -> void:
 	for enemyIndex in range(enemies.size()):
+		if enemyIndex >= enemies.size():
+			return
 		if enemies.get(enemyIndex) == victim:
 			enemies.remove_at(enemyIndex)
 			victim.call_deferred("free")

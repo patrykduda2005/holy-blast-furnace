@@ -14,6 +14,9 @@ func _ready() -> void:
 
 
 func spawnTower(spawnPoint: Vector2) -> void:
+	if not is_instance_valid(towersNode):
+		towersNode = null
+		return
 	if Globals.menu_on:
 		return
 	var touretInstance: Variant = touretNode.instantiate()
