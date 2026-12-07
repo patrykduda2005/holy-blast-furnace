@@ -4,15 +4,21 @@ const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 	MapData.TileType.BUILDABLE: Vector2i(1, 0),
 	MapData.TileType.EMPTY: Vector2i(0, 0),
 	MapData.TileType.OBSTACLE: Vector2i(2, 0),
-	MapData.TileType.PATH: Vector2i(0, 1),
+	MapData.TileType.PATH0: Vector2i(0, 2),
+	MapData.TileType.PATH1: Vector2i(1, 2),
+	MapData.TileType.PATH2: Vector2i(2, 2),
+	MapData.TileType.PATH3: Vector2i(3, 2),
+	MapData.TileType.PATH4: Vector2i(0, 3),
+	MapData.TileType.PATH5: Vector2i(1, 3),
 	MapData.TileType.SPAWN: Vector2i(2, 3),
-	MapData.TileType.BASE: Vector2i(3, 3),
+	MapData.TileType.BASE: Vector2i(3, 0),
 }
 
 @export var initial_width: int = 16
 @export var initial_height: int = 10
 
-@onready var map_layer: TileMapLayer = $TileMapLayer
+@onready var map_layer: TileMapLayer = $MapLayer
+@onready var road_layer: TileMapLayer = $RoadLayer
 @onready var enemy_path: Path2D = $Enemy_path
 @onready var path_preview: Line2D = $Path_preview
 
@@ -32,7 +38,12 @@ var redo_stack: Array[Dictionary] = []
 
 const TILE_NAMES: Dictionary = {
 	MapData.TileType.EMPTY: "Podłoga / Gumka",
-	MapData.TileType.PATH: "Ścieżka",
+	MapData.TileType.PATH0: "Ścieżka0",
+	MapData.TileType.PATH1: "Ścieżka1",
+	MapData.TileType.PATH2: "Ścieżka2",
+	MapData.TileType.PATH3: "Ścieżka3",
+	MapData.TileType.PATH4: "Ścieżka4",
+	MapData.TileType.PATH5: "Ścieżka5",
 	MapData.TileType.SPAWN: "Spawner",
 	MapData.TileType.BASE: "Wielki Piec",
 	MapData.TileType.OBSTACLE: "Przeszkoda",

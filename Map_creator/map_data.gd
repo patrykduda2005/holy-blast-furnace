@@ -4,10 +4,15 @@ extends RefCounted
 enum TileType {
 	EMPTY = 0,     # Puste / nie do zabudowy
 	BUILDABLE = 1, # Pole pod wieżyczki
-	PATH = 2,      # Tory przeciwników
-	SPAWN = 3,     # Punkt startowy
-	BASE = 4,      # Wielki Piec
-	OBSTACLE = 5   # Przeszkody / dekoracje
+	PATH0 = 2,      # Tory przeciwników
+	PATH1 = 3,
+	PATH2 = 4,
+	PATH3 = 5,
+	PATH4 = 6,
+	PATH5 = 7,
+	SPAWN = 8,     # Punkt startowy
+	BASE = 9,      # Wielki Piec
+	OBSTACLE = 10   # Przeszkody / dekoracje
 }
 
 var map_name: String = "Untitled Map"
@@ -98,7 +103,7 @@ func _find_path_bfs(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 				continue
 
 			var tile := grid[next]
-			if tile == TileType.PATH or next == goal:
+			if tile == TileType.PATH0 or tile == TileType.PATH1 or tile == TileType.PATH2 or tile == TileType.PATH3 or tile == TileType.PATH4 or tile == TileType.PATH5 or next == goal:
 				came_from[next] = current
 				queue.append(next)
 

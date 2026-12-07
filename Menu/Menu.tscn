@@ -63,7 +63,7 @@ text = "Singleplayer"
 [node name="Multiplayer" type="Button" parent="Main menu layout/VBoxContainer" unique_id=1130407961]
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
-text = "Muliplayer"
+text = "Multiplayer"
 
 [node name="Map Creator" type="Button" parent="Main menu layout/VBoxContainer" unique_id=205573515]
 custom_minimum_size = Vector2(0, 55)
@@ -244,5 +244,5 @@ layout_mode = 0
 offset_left = 408.0
 offset_top = 560.0
 offset_right = 468.0
-offset_bottom = 595.0
+offset_bottom = 603.0
 text = "Save"
