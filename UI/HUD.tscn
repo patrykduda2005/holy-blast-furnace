@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/hud.gd" id="1_hud"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="HpLabel" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 60.0
+offset_bottom = 60.0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 28
+
+[node name="HpBar" type="ProgressBar" parent="."]
+offset_left = 20.0
+offset_top = 64.0
+offset_right = 320.0
+offset_bottom = 88.0
+max_value = 500.0
+value = 500.0
+show_percentage = false
