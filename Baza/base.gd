@@ -9,6 +9,8 @@ var hp: float = 500.0:
 		healthChanged.emit(hp, max_hp)
 		Globals.update_player_hp(hp, max_hp)
 
+var invincible: bool = false
+
 @onready var health_bar: TextureProgressBar = $HealthBar/tower_health_bar
 
 func _ready() -> void:
@@ -20,4 +22,6 @@ func _process(_delta: float) -> void:
 	pass
 
 func take_damage(amount: float) -> void:
+	if invincible:
+		return
 	self.hp -= amount

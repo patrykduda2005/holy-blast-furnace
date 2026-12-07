@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://csfap7k83t2am"]
+
+[ext_resource type="Script" uid="uid://csnbu4humuqqu" path="res://perfermance testing/perf_test_suite.gd" id="1_fnryb"]
+
+[node name="PerfBenchmark" type="Node" unique_id=1503156162]
+script = ExtResource("1_fnryb")
