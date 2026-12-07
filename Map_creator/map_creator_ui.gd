@@ -15,6 +15,12 @@ var _tile_buttons: Dictionary = {}
 @onready var y_input: LineEdit = $"Set size/MarginContainer/GridContainer/Y"
 @onready var apply_button: Button = $"Set size/MarginContainer/GridContainer/Button"
 
+@export var val_spawner: TextureRect
+@export var val_furnace: TextureRect
+@export var val_path: TextureRect
+@export var approved_text: Texture2D = preload("res://textures/check_box_aproved.png")
+@export var disapp_text: Texture2D = preload("res://textures/check_box_disaproved.png")
+
 const MIN_MAP_SIZE: int = 3
 const MAX_MAP_SIZE: int = 100
 
@@ -127,3 +133,16 @@ func set_selected_tile(tile_type: MapData.TileType) -> void:
 
 func _on_tile_button_pressed(tile_type: MapData.TileType) -> void:
 	tile_selected.emit(tile_type)
+
+func update_validation(status: Dictionary) -> void:
+	var has_spawn: bool = bool(status.get("has_spawn", false))
+	var has_base: bool = bool(status.get("has_base", false))
+	var has_path: bool = bool(status.get("has_path", false))
+	
+	if val_spawner != null:
+		val_spawner.texture = approved_text if has_spawn else disapp_text
+	if val_furnace != null:
+		val_furnace.texture = approved_text if has_base else disapp_text
+	if val_path != null:
+		val_path.texture = approved_text if has_path else disapp_text
+		

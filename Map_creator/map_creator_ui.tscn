@@ -9,7 +9,7 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
 
-[node name="UI" type="Control" unique_id=1602911610 node_paths=PackedStringArray("tile_palette_container")]
+[node name="UI" type="Control" unique_id=1602911610 node_paths=PackedStringArray("tile_palette_container", "val_spawner", "val_furnace", "val_path")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,6 +19,9 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_w7csq")
 tile_palette_container = NodePath("Kafelki/MarginContainer/ScrollContainer/HBoxContainer")
+val_spawner = NodePath("Check lista/VBoxContainer/Spawner/TextureRect")
+val_furnace = NodePath("Check lista/VBoxContainer/Wielki piec/TextureRect")
+val_path = NodePath("Check lista/VBoxContainer/Path/TextureRect")
 
 [node name="Project name box" type="PanelContainer" parent="." unique_id=901129732]
 custom_minimum_size = Vector2(300, 0)

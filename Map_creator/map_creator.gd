@@ -106,6 +106,8 @@ func _redraw_all() -> void:
 func _update_validation() -> void:
 	var status := map_data.validate()
 	_rebuild_path2d()
+	if ui != null:
+		ui.update_validation(status)
 	print("Walidacja: ", status)
 
 
@@ -191,3 +193,8 @@ func _process(delta: float) -> void:
 	var move_dir: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if move_dir != Vector2.ZERO:
 		camera.position += move_dir * (pan_speed / camera.zoom.x) * delta
+	
+	if camera.position.x < 0:
+		camera.position.x = 0
+	if camera.position.y < 0:
+		camera.position.y = 0
