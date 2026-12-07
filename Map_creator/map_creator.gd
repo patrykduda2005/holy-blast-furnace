@@ -1,14 +1,12 @@
 extends Node2D
 
-# Mapowanie TileType -> współrzędne kafelka w Twoim TileSet Atlasie (source_id = 0)
-# Podmień Vector2i(x, y) na realne koordynaty kafelków z Twojego Tilesheet.jpg!
 const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
-	MapData.TileType.EMPTY: Vector2i(0, 0),
 	MapData.TileType.BUILDABLE: Vector2i(0, 0),
-	MapData.TileType.PATH: Vector2i(1, 0),
-	MapData.TileType.SPAWN: Vector2i(2, 0),
-	MapData.TileType.BASE: Vector2i(3, 0),
-	MapData.TileType.OBSTACLE: Vector2i(4, 0),
+	MapData.TileType.EMPTY: Vector2i(1, 0),
+	MapData.TileType.OBSTACLE: Vector2i(2, 0),
+	MapData.TileType.PATH: Vector2i(0, 1),
+	MapData.TileType.SPAWN: Vector2i(2, 3),
+	MapData.TileType.BASE: Vector2i(3, 3),
 }
 
 @export var initial_width: int = 16
@@ -25,20 +23,29 @@ const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 var _is_panning: bool = false
 
 var map_data: MapData = MapData.new()
-var current_tool: MapData.TileType = MapData.TileType.PATH
+var current_tool: MapData.TileType = MapData.TileType.BUILDABLE
 var is_painting: bool = false
 var stroke_changed: bool = false
 
 var undo_stack: Array[Dictionary] = []
 var redo_stack: Array[Dictionary] = []
 
-
+const TILE_NAMES: Dictionary = {
+	MapData.TileType.EMPTY: "Podłoga / Gumka",
+	MapData.TileType.PATH: "Ścieżka",
+	MapData.TileType.SPAWN: "Spawner",
+	MapData.TileType.BASE: "Wielki Piec",
+	MapData.TileType.OBSTACLE: "Przeszkoda",
+}
 
 func _ready() -> void:
 	resize_map(initial_width, initial_height)
 	ui.zoom_changed.connect(_on_zoom_changed)
 	ui.set_map_size_values(map_data.size.x, map_data.size.y)
 	ui.map_size_applied.connect(_on_map_size_applied)
+	ui.setup_tile_palette(map_layer.tile_set, TILE_ATLAS_COORDS, TILE_NAMES)
+	ui.tile_selected.connect(_on_tile_selected)
+	ui.set_selected_tile(current_tool)
 
 func _on_zoom_changed(new_zoom: float) -> void:
 	camera.zoom = Vector2(new_zoom, new_zoom)
@@ -51,6 +58,9 @@ func resize_map(width: int, height: int) -> void:
 	_redraw_all()
 	_update_validation()
 
+func _on_tile_selected(tile_type: MapData.TileType) -> void:
+	current_tool = tile_type
+	ui.set_selected_tile(tile_type)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -61,23 +71,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera.position -= event.relative / camera.zoom
 		return
 	
-	# Wybór narzędzia klawiszami 1-5 (tymczasowo zamiast UI)
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.ctrl_pressed and event.keycode == KEY_Z:
-			undo()
-			return
-		if event.ctrl_pressed and event.keycode == KEY_Y:
-			redo()
-			return
-
-		match event.keycode:
-			KEY_1: current_tool = MapData.TileType.BUILDABLE
-			KEY_2: current_tool = MapData.TileType.PATH
-			KEY_3: current_tool = MapData.TileType.SPAWN
-			KEY_4: current_tool = MapData.TileType.BASE
-			KEY_5: current_tool = MapData.TileType.OBSTACLE
-			KEY_S: _debug_save()
-
 	# Malowanie myszą
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
@@ -88,7 +81,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			is_painting = false
 			if stroke_changed:
 				_push_undo_snapshot()
-
 	elif event is InputEventMouseMotion and is_painting:
 		_paint_under_mouse()
 
