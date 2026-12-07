@@ -19,6 +19,6 @@ func _on_player_died() -> void:
 	get_tree().paused = true
 
 
-func _exit_tree() -> void:
-	if TowerFactory.towerNode == self:
-		TowerFactory.towerNode = null
+#func _exit_tree() -> void:
+	#if TowerFactory.towerNode == self:
+		#TowerFactory.towerNode = null

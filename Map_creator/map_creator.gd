@@ -1,8 +1,8 @@
 extends Node2D
 
 const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
-	MapData.TileType.BUILDABLE: Vector2i(0, 0),
-	MapData.TileType.EMPTY: Vector2i(1, 0),
+	MapData.TileType.BUILDABLE: Vector2i(1, 0),
+	MapData.TileType.EMPTY: Vector2i(0, 0),
 	MapData.TileType.OBSTACLE: Vector2i(2, 0),
 	MapData.TileType.PATH: Vector2i(0, 1),
 	MapData.TileType.SPAWN: Vector2i(2, 3),
@@ -23,7 +23,7 @@ const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 var _is_panning: bool = false
 
 var map_data: MapData = MapData.new()
-var current_tool: MapData.TileType = MapData.TileType.BUILDABLE
+var current_tool: MapData.TileType = MapData.TileType.EMPTY
 var is_painting: bool = false
 var stroke_changed: bool = false
 

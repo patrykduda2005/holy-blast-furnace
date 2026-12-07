@@ -28,7 +28,7 @@ func init_empty(width: int, height: int) -> void:
 
 	for y in range(size.y):
 		for x in range(size.x):
-			grid[Vector2i(x, y)] = TileType.BUILDABLE
+			grid[Vector2i(x, y)] = TileType.EMPTY
 
 
 func is_inside(pos: Vector2i) -> bool:
