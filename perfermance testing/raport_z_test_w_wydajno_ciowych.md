@@ -16,7 +16,7 @@ Testy objęły cztery główne obszary:
 
 ## 2. Środowisko i metodologia testowa
 
-### Środowisko uruchomieniowe
+### Środowisko testowe
 
 * **Procesor (CPU):** AMD Ryzen 5 PRO 3600
 
@@ -152,7 +152,7 @@ Liczba aktywnych wrogów rosła liniowo do $t = 27\text{ s}$, po czym osiągnę�
 
 **Wnioski szczegółowe:**
 
-* **Brak wycieków pamięci:** zużycie pamięci RAM w stanie ustalonym utrzymywało się na płaskim poziomie **110,90 MB** ($\sigma = 0{,}08\text{ MB}$), bez jakiegokolwiek trendu rosnącego.
+* **Brak wycieków pamięci:** zużycie pamięci RAM w stanie ustalonym utrzymywało się na płaskim poziomie **110,90 MB**, bez jakiegokolwiek trendu rosnącego.
 
 * **Poprawne zwalnianie zasobów:** we wszystkich 60 próbkach liczba osieroconych węzłów wyniosła **0**, a po wyczyszczeniu planszy pamięć spadła do **107,11 MB** (poniżej wartości z początku testu) przy dokładnym powrocie do bazowej liczby **41 węzłów**.
 
