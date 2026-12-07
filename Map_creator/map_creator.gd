@@ -55,6 +55,7 @@ func _ready() -> void:
 	ui.set_map_size_values(map_data.size.x, map_data.size.y)
 	ui.map_size_applied.connect(_on_map_size_applied)
 	ui.setup_tile_palette(map_layer.tile_set, TILE_ATLAS_COORDS, TILE_NAMES)
+	ui.setup_tile_palette(road_layer.tile_set, TILE_ATLAS_COORDS, TILE_NAMES)
 	ui.tile_selected.connect(_on_tile_selected)
 	ui.set_selected_tile(current_tool)
 
@@ -99,7 +100,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _paint_under_mouse() -> void:
 	var local_pos := map_layer.to_local(get_global_mouse_position())
 	var cell := map_layer.local_to_map(local_pos)
-
+	
 	if map_data.set_tile(cell, current_tool):
 		stroke_changed = true
 		_redraw_all()
