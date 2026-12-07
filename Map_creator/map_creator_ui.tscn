@@ -9,7 +9,7 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
 
-[node name="UI" type="Control" unique_id=1602911610 node_paths=PackedStringArray("tile_palette_container", "val_spawner", "val_furnace", "val_path")]
+[node name="UI" type="Control" unique_id=1602911610 node_paths=PackedStringArray("tile_palette_container", "val_spawner", "val_furnace", "val_path", "project_name_input", "undo_button", "redo_button", "save_button", "test_button")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,6 +22,11 @@ tile_palette_container = NodePath("Kafelki/MarginContainer/ScrollContainer/HBoxC
 val_spawner = NodePath("Check lista/VBoxContainer/Spawner/TextureRect")
 val_furnace = NodePath("Check lista/VBoxContainer/Wielki piec/TextureRect")
 val_path = NodePath("Check lista/VBoxContainer/Path/TextureRect")
+project_name_input = NodePath("Project name box/LineEdit")
+undo_button = NodePath("CenterContainer/HBoxContainer/Undo")
+redo_button = NodePath("CenterContainer/HBoxContainer/Redo")
+save_button = NodePath("CenterContainer/HBoxContainer/Save")
+test_button = NodePath("CenterContainer/HBoxContainer/Test")
 
 [node name="Project name box" type="PanelContainer" parent="." unique_id=901129732]
 custom_minimum_size = Vector2(300, 0)

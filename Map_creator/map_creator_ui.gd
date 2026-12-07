@@ -24,6 +24,16 @@ var _tile_buttons: Dictionary = {}
 const MIN_MAP_SIZE: int = 3
 const MAX_MAP_SIZE: int = 100
 
+signal undo_pressed
+signal redo_pressed
+signal save_pressed(map_name: String)
+signal test_pressed(map_name: String)
+
+@export var project_name_input: LineEdit
+@export var undo_button: Button
+@export var redo_button: Button
+@export var save_button: Button
+@export var test_button: Button
 
 func _ready() -> void:
 	zoom_slider.value_changed.connect(_on_zoom_slider_changed)
@@ -36,6 +46,14 @@ func _ready() -> void:
 		if node is BaseButton or node is Slider:
 			(node as Control).focus_mode = Control.FOCUS_NONE
 	
+	if undo_button != null:
+		undo_button.pressed.connect(func() -> void: undo_pressed.emit())
+	if redo_button != null:
+		redo_button.pressed.connect(func() -> void: redo_pressed.emit())
+	if save_button != null:
+		save_button.pressed.connect(_on_save_button_pressed)
+	if test_button != null:
+		test_button.pressed.connect(_on_test_button_pressed)
 
 func _on_back_button_pressed() ->void:
 	var scene_path: String = "res://Menu/Menu.tscn"
@@ -143,4 +161,30 @@ func update_validation(status: Dictionary) -> void:
 		val_furnace.texture = approved_text if has_base else disapp_text
 	if val_path != null:
 		val_path.texture = approved_text if has_path else disapp_text
-		
+	
+	var is_valid: bool = bool(status.get("is_valid", false))
+	if save_button != null:
+		save_button.disabled = not is_valid
+	if test_button != null:
+		test_button.disabled = not is_valid
+
+func get_project_name() -> String:
+	if project_name_input == null:
+		return ""
+	return project_name_input.text.strip_edges()
+
+func _on_save_button_pressed() -> void:
+	if project_name_input != null:
+		project_name_input.release_focus()
+	save_pressed.emit(get_project_name())
+
+func _on_test_button_pressed() -> void:
+	if project_name_input != null:
+		project_name_input.release_focus()
+	test_pressed.emit(get_project_name())
+
+func update_history_buttons(can_undo: bool, can_redo: bool) -> void:
+	if undo_button != null:
+		undo_button.disabled = not can_undo
+	if redo_button != null:
+		redo_button.disabled = not can_redo

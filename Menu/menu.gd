@@ -2,6 +2,7 @@ extends Control
 
 var single_menu: Control
 var singleplayer_btn: Button
+var single_label: Label
 var mapcreator_btn: Button
 var mapcreator_menu: Control
 var mapcreator_label: Label
@@ -17,6 +18,8 @@ func _ready() -> void:
 	single_menu = $"Singleplayer layout"
 	singleplayer_btn = $"Main menu layout/VBoxContainer/Singleplayer"
 	single_menu.visible = false
+	single_label = $"Singleplayer Label"
+	single_label.visible = false
 	mapcreator_menu = $"Map Creator Layout"
 	mapcreator_label = $"Map Creator Label"
 	mapcreator_btn = $"Main menu layout/VBoxContainer/Map Creator"
@@ -51,6 +54,7 @@ func _on_singleplayer_pressed() -> void:
 		mapcreator_label.visible = !mapcreator_label.visible
 	
 	single_menu.visible = !single_menu.visible
+	single_label.visible = !single_label.visible
 	print("Singleplayer button pressed\n")
 
 #Wybór poziomu singleplayer
@@ -69,12 +73,13 @@ func _on_map_creator_pressed() -> void:
 		save_btn.visible = !save_btn.visible
 	elif(single_menu.visible):
 		single_menu.visible = !single_menu.visible
+		single_label.visible = !single_label.visible
 	
 	
 	mapcreator_menu.visible = !mapcreator_menu.visible
 	mapcreator_label.visible = !mapcreator_label.visible
 	print("Map Creator button pressed")
-	print("Map Creator visible: %b\n", mapcreator_menu.visible)
+	#print("Map Creator visible: %b\n", mapcreator_menu.visible)
 
 func _on_new_map_pressed() -> void:
 	var map_creator: String = "res://Map_creator/map_creator.tscn"
@@ -88,6 +93,7 @@ func _on_new_map_pressed() -> void:
 func _on_settings_button_pressed() -> void:
 	if(single_menu.visible):
 		single_menu.visible = !single_menu.visible
+		single_label.visible = !single_label.visible
 	elif mapcreator_menu.visible:
 		mapcreator_menu.visible = !mapcreator_menu.visible
 		mapcreator_label.visible = !mapcreator_label.visible

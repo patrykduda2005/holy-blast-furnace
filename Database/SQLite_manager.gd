@@ -3,7 +3,7 @@ extends Node
 var db: SQLite
 # user:// działa zarówno w edytorze, jak i po wyeksportowaniu gry do .exe
 var db_path: String = "user://settings.db"
-
+var maps_db_path: String = "user://maps.db"
 
 func _ready() -> void:
 	init_db()
@@ -71,3 +71,87 @@ func apply_video_settings(window_mode: String, resolution: String) -> void:
 	if parts.size() == 2:
 		var size := Vector2i(int(parts[0]), int(parts[1]))
 		DisplayServer.window_set_size(size)
+
+func _open_maps_db() -> SQLite:
+	var db := SQLite.new()
+	db.path = maps_db_path
+	if not db.open_db():
+		push_error("Nie udało się otworzyć bazy map: " + maps_db_path)
+		return null
+	
+	db.query("""
+		CREATE TABLE IF NOT EXISTS maps (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			name TEXT UNIQUE NOT NULL,
+			width INTEGER NOT NULL,
+			height INTEGER NOT NULL,
+			map_json TEXT NOT NULL,
+			updated_at TEXT NOT NULL,
+		);
+	""")
+	return db
+
+
+func save_map(map_name: String, map_data: MapData) -> bool:
+	var clean_name: String = map_name.strip_edges()
+	if clean_name.is_empty():
+		return false
+
+	var db: SQLite = _open_maps_db()
+	if db == null:
+		return false
+
+	var now: String = Time.get_datetime_string_from_system()
+	var sql: String = """
+		INSERT INTO maps (name, width, height, map_json, updated_at)
+		VALUES (?, ?, ?, ?, ?)
+		ON CONFLICT(name) DO UPDATE SET
+			width = excluded.width,
+			height = excluded.height,
+			map_json = excluded.map_json,
+			updated_at = excluded.updated_at;
+	"""
+	var ok: bool = db.query_with_bindings(sql, [
+		clean_name,
+		map_data.size.x,
+		map_data.size.y,
+		map_data.to_json_string(),
+		now,
+	])
+	db.close_db()
+	return ok
+
+
+func load_map(map_name: String) -> MapData:
+	var db: SQLite = _open_maps_db()
+	if db == null:
+		return null
+
+	var ok: bool = db.query_with_bindings(
+		"SELECT map_json FROM maps WHERE name = ? LIMIT 1;",
+		[map_name.strip_edges()]
+	)
+	var result: Array = db.query_result.duplicate()
+	db.close_db()
+
+	if not ok or result.is_empty():
+		return null
+
+	var row: Dictionary = result[0] as Dictionary
+	var json_str: String = str(row.get("map_json", ""))
+	return MapData.from_json_string(json_str)
+
+
+func get_all_map_names() -> Array[String]:
+	var names: Array[String] = []
+	var db: SQLite = _open_maps_db()
+	if db == null:
+		return names
+
+	if db.query("SELECT name FROM maps ORDER BY updated_at DESC;"):
+		for item: Variant in db.query_result:
+			var row: Dictionary = item as Dictionary
+			names.append(str(row.get("name", "")))
+
+	db.close_db()
+	return names

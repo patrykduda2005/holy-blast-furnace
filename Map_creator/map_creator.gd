@@ -59,6 +59,8 @@ const TILE_NAMES: Dictionary = {
 	MapData.TileType.OBSTACLE: "Przeszkoda",
 }
 
+var sqlite_manager := preload("res://Database/SQLite_manager.gd").new()
+
 func _ready() -> void:
 	resize_map(initial_width, initial_height)
 	ui.zoom_changed.connect(_on_zoom_changed)
@@ -67,6 +69,11 @@ func _ready() -> void:
 	ui.setup_tile_palette(map_layer.tile_set, TILE_ATLAS_COORDS, TILE_NAMES)
 	ui.tile_selected.connect(_on_tile_selected)
 	ui.set_selected_tile(current_tool)
+	ui.undo_pressed.connect(undo)
+	ui.redo_pressed.connect(redo)
+	ui.save_pressed.connect(_on_save_pressed)
+	ui.test_pressed.connect(_on_test_pressed)
+	_update_history_buttons()
 
 func _on_zoom_changed(new_zoom: float) -> void:
 	camera.zoom = Vector2(new_zoom, new_zoom)
@@ -78,6 +85,7 @@ func resize_map(width: int, height: int) -> void:
 	_push_undo_snapshot()
 	_redraw_all()
 	_update_validation()
+	_update_history_buttons()
 
 func _on_tile_selected(tile_type: MapData.TileType) -> void:
 	current_tool = tile_type
@@ -159,6 +167,7 @@ func _push_undo_snapshot() -> void:
 		"base": map_data.base_pos
 	})
 	redo_stack.clear()
+	_update_history_buttons()
 
 
 func undo() -> void:
@@ -166,6 +175,7 @@ func undo() -> void:
 		return
 	redo_stack.append(undo_stack.pop_back())
 	_apply_snapshot(undo_stack.back())
+	_update_history_buttons()
 
 
 func redo() -> void:
@@ -174,7 +184,39 @@ func redo() -> void:
 	var snap: Dictionary = redo_stack.pop_back()
 	undo_stack.append(snap)
 	_apply_snapshot(snap)
+	_update_history_buttons()
 
+func _update_history_buttons() -> void:
+	if ui != null:
+		ui.update_history_buttons(undo_stack.size() > 1, not redo_stack.is_empty())
+
+
+func _on_save_pressed(map_name: String) -> void:
+	var status: Dictionary = map_data.validate()
+	if not bool(status.get("is_valid", false)):
+		print("Mapa niekompletna — nie można zapisać: ", status)
+		return
+
+	var final_name: String = map_name if not map_name.is_empty() else "Nowa_mapa"
+	if sqlite_manager.save_map(final_name, map_data):
+		print("Zapisano mapę w SQLite: ", final_name)
+	else:
+		push_error("Błąd zapisu mapy do SQLite.")
+
+
+func _on_test_pressed(map_name: String) -> void:
+	var status: Dictionary = map_data.validate()
+	if not bool(status.get("is_valid", false)):
+		print("Mapa niekompletna — nie można przetestować.")
+		return
+
+	
+	var final_name: String = map_name if not map_name.is_empty() else "_temp_test"
+	sqlite_manager.save_map(final_name, map_data)
+	print("Test: ", map_name)
+	
+	Globals.current_custom_map_name = final_name
+	get_tree().change_scene_to_file("res://lvl_singleplayer/lvl_1/lvl_1.tscn")
 
 func _apply_snapshot(snap: Dictionary) -> void:
 	map_data.grid = snap["grid"].duplicate()

@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://km6t2guc3h3l" path="res://textures/Basic_map_1.jpg" id="1_jf1j2"]
 [ext_resource type="Script" uid="uid://bic5mkvyvl436" path="res://Menu/menu.gd" id="1_u03px"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
+
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_esslf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kp23a"]
@@ -20,8 +22,6 @@ VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_kp23a")
 VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_4n7q5")
 VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_w4os3")
 VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_c8qlv")
-
-[sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
 
 [node name="Control" type="Control" unique_id=1602911610]
 layout_mode = 3
@@ -81,6 +81,18 @@ text = "Settings"
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
 text = "Exit"
+
+[node name="Singleplayer Label" type="Label" parent="." unique_id=2046891249]
+visible = false
+layout_mode = 0
+offset_left = 545.0
+offset_top = 59.845
+offset_right = 745.0
+offset_bottom = 109.84502
+text = "Singleplayer"
+label_settings = SubResource("LabelSettings_xrxaf")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Singleplayer layout" type="CenterContainer" parent="." unique_id=1465223162]
 visible = false
