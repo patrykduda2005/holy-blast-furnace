@@ -86,7 +86,7 @@ func _open_maps_db() -> SQLite:
 			width INTEGER NOT NULL,
 			height INTEGER NOT NULL,
 			map_json TEXT NOT NULL,
-			updated_at TEXT NOT NULL,
+			updated_at TEXT NOT NULL
 		);
 	""")
 	return db

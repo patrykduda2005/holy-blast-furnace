@@ -198,6 +198,7 @@ func _on_save_pressed(map_name: String) -> void:
 		return
 
 	var final_name: String = map_name if not map_name.is_empty() else "Nowa_mapa"
+	map_data.map_name = final_name
 	if sqlite_manager.save_map(final_name, map_data):
 		print("Zapisano mapę w SQLite: ", final_name)
 	else:
@@ -209,9 +210,9 @@ func _on_test_pressed(map_name: String) -> void:
 	if not bool(status.get("is_valid", false)):
 		print("Mapa niekompletna — nie można przetestować.")
 		return
-
 	
 	var final_name: String = map_name if not map_name.is_empty() else "_temp_test"
+	map_data.map_name = final_name
 	sqlite_manager.save_map(final_name, map_data)
 	print("Test: ", map_name)
 	
