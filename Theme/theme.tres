@@ -4,6 +4,13 @@
 [ext_resource type="Texture2D" uid="uid://bpvvhhkdf7q58" path="res://textures/button_theme_3.png" id="1_uh52q"]
 [ext_resource type="Texture2D" uid="uid://cnj78v1osfuey" path="res://textures/button_theme_2.png" id="3_5x85k"]
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_iioo1"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+texture = ExtResource("3_5x85k")
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lqevh"]
 content_margin_left = 10.0
 content_margin_top = 10.0
@@ -47,6 +54,7 @@ texture = ExtResource("1_uh52q")
 texture = ExtResource("1_jpedm")
 
 [resource]
+Button/styles/disabled = SubResource("StyleBoxTexture_iioo1")
 Button/styles/hover = SubResource("StyleBoxTexture_lqevh")
 Button/styles/normal = SubResource("StyleBoxTexture_jpedm")
 Button/styles/pressed = SubResource("StyleBoxTexture_5o4d0")
