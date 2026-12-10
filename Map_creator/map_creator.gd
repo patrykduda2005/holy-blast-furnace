@@ -59,10 +59,14 @@ const TILE_NAMES: Dictionary = {
 	MapData.TileType.OBSTACLE: "Przeszkoda",
 }
 
-var sqlite_manager := preload("res://Database/SQLite_manager.gd").new()
+#var sqlite_manager := preload("res://Database/SQLite_manager.gd").new()
 
 func _ready() -> void:
-	resize_map(initial_width, initial_height)
+	if Globals.current_custom_map_name.is_empty():
+		resize_map(initial_width, initial_height)
+	else:
+		load_existing_map(Globals.current_custom_map_name)
+	
 	ui.zoom_changed.connect(_on_zoom_changed)
 	ui.set_map_size_values(map_data.size.x, map_data.size.y)
 	ui.map_size_applied.connect(_on_map_size_applied)
@@ -86,6 +90,26 @@ func resize_map(width: int, height: int) -> void:
 	_redraw_all()
 	_update_validation()
 	_update_history_buttons()
+
+func load_existing_map(map_name: String) -> void:
+	var loaded_data: MapData = SqLiteManager.load_map(map_name)
+	
+	if loaded_data == null:
+		print("load_existing_map: Nie znaleziono mapy w bazie: " + map_name)
+		resize_map(initial_width, initial_height)
+		return
+	
+	map_data = loaded_data
+	map_data.map_name = map_name
+	undo_stack.clear()
+	redo_stack.clear()
+	_push_undo_snapshot()
+	_redraw_all()
+	_update_validation()
+	_update_history_buttons()
+	
+	if ui != null and ui.project_name_input != null:
+		ui.project_name_input.text = map_name
 
 func _on_tile_selected(tile_type: MapData.TileType) -> void:
 	current_tool = tile_type
@@ -199,7 +223,7 @@ func _on_save_pressed(map_name: String) -> void:
 
 	var final_name: String = map_name if not map_name.is_empty() else "Nowa_mapa"
 	map_data.map_name = final_name
-	if sqlite_manager.save_map(final_name, map_data):
+	if SqLiteManager.save_map(final_name, map_data):
 		print("Zapisano mapę w SQLite: ", final_name)
 	else:
 		push_error("Błąd zapisu mapy do SQLite.")
@@ -213,7 +237,7 @@ func _on_test_pressed(map_name: String) -> void:
 	
 	var final_name: String = map_name if not map_name.is_empty() else "_temp_test"
 	map_data.map_name = final_name
-	sqlite_manager.save_map(final_name, map_data)
+	SqLiteManager.save_map(final_name, map_data)
 	print("Test: ", map_name)
 	
 	Globals.current_custom_map_name = final_name

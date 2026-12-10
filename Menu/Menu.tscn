@@ -265,7 +265,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Map Creator Layout" type="ScrollContainer" parent="." unique_id=149675255]
-visible = false
 layout_mode = 0
 offset_left = 384.0
 offset_top = 120.0

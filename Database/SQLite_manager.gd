@@ -5,9 +5,16 @@ var db: SQLite
 var db_path: String = "user://settings.db"
 var maps_db_path: String = "user://maps.db"
 
+const SQLiteManagerScript = preload("res://Database/SQLite_manager.gd")
+@export var custom_maps_container: VBoxContainer # Przeciągnij CustomMapsList w Inspektorze
+# (albo użyj @onready var custom_maps_container: VBoxContainer = $Sciezka/Do/CustomMapsList)
+
+@onready var map_names: Array[String]
+
 func _ready() -> void:
 	init_db()
 	apply_saved_settings()
+	map_names = get_all_map_names()
 
 
 func init_db() -> void:

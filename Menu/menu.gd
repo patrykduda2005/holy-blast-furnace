@@ -12,6 +12,8 @@ var settings_btn: Button
 var exit_btn: Button
 var save_btn: Button
 #var database: SQLite
+var mapcreator_vbox: VBoxContainer
+var map_names: Array[String]
 
 func _ready() -> void:
 	#zmienne
@@ -32,6 +34,9 @@ func _ready() -> void:
 	exit_btn = $"Main menu layout/VBoxContainer/Exit"
 	save_btn = $"SaveSettingsButton"
 	save_btn.visible = false
+	mapcreator_vbox = $"Map Creator Layout/VBoxContainer"
+	
+	map_names = SqLiteManager.get_all_map_names()
 	
 	#akcja	
 	singleplayer_btn.pressed.connect(_on_singleplayer_pressed)
@@ -79,15 +84,38 @@ func _on_map_creator_pressed() -> void:
 	mapcreator_menu.visible = !mapcreator_menu.visible
 	mapcreator_label.visible = !mapcreator_label.visible
 	print("Map Creator button pressed")
-	#print("Map Creator visible: %b\n", mapcreator_menu.visible)
+	
+	if mapcreator_menu.visible:
+		_refresh_saved_maps()
 
 func _on_new_map_pressed() -> void:
+	Globals.current_custom_map_name = ""
 	var map_creator: String = "res://Map_creator/map_creator.tscn"
 	if ResourceLoader.exists(map_creator):
 		get_tree().change_scene_to_file(map_creator)
 		Globals.menu_on = false
 	else:
 		print("Błąd :O")
+
+func _on_saved_map_pressed(map_name: String) -> void:
+	Globals.current_custom_map_name = map_name
+	Globals.menu_on = false
+	get_tree().change_scene_to_file("res://Map_creator/map_creator.tscn")
+
+func _refresh_saved_maps() -> void:
+	for child: Node in mapcreator_vbox.get_children():
+		if child == mapcreator_new:
+			continue
+		mapcreator_vbox.remove_child(child)
+		child.queue_free()
+	
+	for map_name: String in map_names:
+		var btn := Button.new()
+		btn.text = map_name
+		btn.pressed.connect(_on_saved_map_pressed.bind(map_name))
+		mapcreator_vbox.add_child(btn)
+	
+	mapcreator_vbox.move_child(mapcreator_new, -1)
 
 #Ustawienia
 func _on_settings_button_pressed() -> void:
@@ -106,5 +134,3 @@ func _on_settings_button_pressed() -> void:
 func _on_exit_pressed() -> void:
 	print("Exit button pressed\n")
 	get_tree().quit()
-
-#SQLite
