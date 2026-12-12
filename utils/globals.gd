@@ -3,6 +3,7 @@ extends Node
 signal bullet_timer
 signal player_hp_changed(current_hp: float, max_hp: float)
 signal player_died
+signal selected_tower(towerType: int)
 
 var timer: Timer
 var menu_on: bool = true

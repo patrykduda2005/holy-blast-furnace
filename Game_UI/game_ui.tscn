@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://dg04j4hmcgqvl"]
+
+[ext_resource type="Script" uid="uid://biqxl885hldj5" path="res://Game_UI/game_ui.gd" id="1_l48bp"]
+[ext_resource type="Texture2D" uid="uid://b7jk8vy7k3ocp" path="res://textures/Działko.png" id="2_k1rsm"]
+[ext_resource type="Texture2D" uid="uid://dx1qv6lgdf6r5" path="res://textures/check_box_aproved.png" id="3_k1rsm"]
+[ext_resource type="Texture2D" uid="uid://bf7yjcexod34g" path="res://textures/fister.png" id="3_sx3ql"]
+[ext_resource type="Texture2D" uid="uid://o6c1fm7iy2vq" path="res://textures/grabber.png" id="4_62j1o"]
+[ext_resource type="Texture2D" uid="uid://bbr2vioy2elff" path="res://textures/walec.png" id="5_atamf"]
+
+[node name="Game_UI" type="Control" unique_id=553417727]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_l48bp")
+metadata/_edit_use_anchors_ = true
+
+[node name="Tower choice" type="PanelContainer" parent="." unique_id=874115635]
+propagate_maximum_size = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -134.0
+offset_right = 414.0
+offset_bottom = -7.0
+grow_vertical = 0
+offset_transform_enabled = true
+metadata/_edit_use_anchors_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Tower choice" unique_id=395672412]
+layout_mode = 2
+theme_override_constants/margin_left = 45
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 38
+theme_override_constants/margin_bottom = 31
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Tower choice/MarginContainer" unique_id=109164430]
+layout_mode = 2
+theme_override_constants/separation = 25
+
+[node name="Działko" type="TextureButton" parent="Tower choice/MarginContainer/HBoxContainer" unique_id=646394153]
+layout_mode = 2
+texture_normal = ExtResource("2_k1rsm")
+texture_pressed = ExtResource("3_k1rsm")
+
+[node name="Fister" type="TextureButton" parent="Tower choice/MarginContainer/HBoxContainer" unique_id=720656161]
+layout_mode = 2
+texture_normal = ExtResource("3_sx3ql")
+texture_pressed = ExtResource("3_k1rsm")
+
+[node name="Grabber" type="TextureButton" parent="Tower choice/MarginContainer/HBoxContainer" unique_id=319853833]
+layout_mode = 2
+texture_normal = ExtResource("4_62j1o")
+texture_pressed = ExtResource("3_k1rsm")
+
+[node name="Walec" type="TextureButton" parent="Tower choice/MarginContainer/HBoxContainer" unique_id=872154167]
+layout_mode = 2
+texture_normal = ExtResource("5_atamf")
+texture_pressed = ExtResource("3_k1rsm")

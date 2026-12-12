@@ -5,17 +5,22 @@ var type: TowerFactory.towerType = TowerFactory.towerType.fister
 
 func _ready() -> void:
 	Globals.bullet_timer.connect(_shoot)
-	changeType(TowerFactory.towerType.walec) # temp
-	
+	#changeType(TowerFactory.towerType.walec) # temp
+	changeType(self.type)
 	
 func changeType(type: TowerFactory.towerType):
 	match type:
+		TowerFactory.towerType.dzialko:
+			get_node("CharacterBody2D/Sprite2D").texture = load("res://textures/Działko.png")
 		TowerFactory.towerType.grabber:
 			get_node("CharacterBody2D/Sprite2D").texture = load("res://textures/grabber.png")
 		TowerFactory.towerType.walec:
 			get_node("CharacterBody2D/Sprite2D").texture = load("res://textures/walec.png")
+		TowerFactory.towerType.fister:
+			get_node("CharacterBody2D/Sprite2D").texture = load("res://textures/fister.png")
 	self.type = type
-			
+
+
 func _physics_process(_delta: float) -> void:
 	turn()
 	
