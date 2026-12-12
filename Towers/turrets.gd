@@ -5,8 +5,8 @@ var type: TowerFactory.towerType = TowerFactory.towerType.fister
 
 func _ready() -> void:
 	Globals.bullet_timer.connect(_shoot)
-	changeType(TowerFactory.towerType.walec) # temp
-	
+	#changeType(TowerFactory.towerType.walec) # temp
+	changeType(self.type)
 	
 func changeType(type: TowerFactory.towerType):
 	match type:
