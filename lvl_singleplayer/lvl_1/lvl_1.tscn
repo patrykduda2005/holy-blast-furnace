@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://cry5xiud2p3y3" path="res://Menu/escape_menu.tscn" id="6_n4or2"]
 [ext_resource type="PackedScene" uid="uid://dekh7gt6ddavp" path="res://Baza/baza-wielki_piec.tscn" id="7_jjx2u"]
 [ext_resource type="Script" uid="uid://cx2ginnfjbomw" path="res://lvl_singleplayer/lvl_1/WaveManager.gd" id="8_qr5tv"]
+[ext_resource type="PackedScene" uid="uid://dv0gtvasvhq1h" path="res://Game_UI/game_ui.tscn" id="10_c8qlv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1ejl8"]
 texture = ExtResource("2_1ejl8")
@@ -254,3 +255,5 @@ offset_right = 60.0
 offset_bottom = 60.0
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 28
+
+[node name="Game_UI" parent="HUD" unique_id=553417727 instance=ExtResource("10_c8qlv")]

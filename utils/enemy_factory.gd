@@ -33,7 +33,7 @@ func plsKill(victim: Variant) -> void:
 			enemies.remove_at(enemyIndex)
 			victim.call_deferred("free")
 	
-func _input(event) -> void:
+func unhandled_input(event) -> void:
 	if Input.is_action_just_pressed("spawn_enemy"):
 		spawnBasicEnemy()
 	if Input.is_action_just_pressed("towered"):
