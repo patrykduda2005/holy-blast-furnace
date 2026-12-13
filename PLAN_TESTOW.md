@@ -4,7 +4,7 @@
 |---|---|
 | **Projekt** | holy-blast-furnace (gra Tower Defense, Godot Engine 4.7.2, GDScript) |
 | **Wersja planu** | 1.0 (2026-12-07) |
-| **Odpowiedzialny za UI / UAT** | Osoba 2 |
+| **Odpowiedzialny za UI / UAT** | Tymek |
 | **Dokumenty powiązane** | `ADR.md`, `.specify/memory/constitution.md` (REQ-F, REQ-NF) |
 
 ---
