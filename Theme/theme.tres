@@ -37,17 +37,17 @@ content_margin_bottom = 10.0
 texture = ExtResource("3_5x85k")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1ff8e"]
-content_margin_left = 9.0
-content_margin_top = 9.0
-content_margin_right = 9.0
-content_margin_bottom = 9.0
+content_margin_left = 28.0
+content_margin_top = 28.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
 texture = ExtResource("1_uh52q")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uh52q"]
-content_margin_left = 9.0
-content_margin_top = 9.0
-content_margin_right = 9.0
-content_margin_bottom = 9.0
+content_margin_left = 28.0
+content_margin_top = 28.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
 texture = ExtResource("1_uh52q")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sd1nm"]

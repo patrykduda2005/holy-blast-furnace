@@ -61,3 +61,42 @@ texture_pressed = ExtResource("3_k1rsm")
 layout_mode = 2
 texture_normal = ExtResource("5_atamf")
 texture_pressed = ExtResource("3_k1rsm")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1858467163]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_bottom = 40.0
+grow_horizontal = 0
+
+[node name="MoneyLabel" type="Label" parent="VBoxContainer" unique_id=277512865]
+layout_mode = 2
+text = "Money: 200"
+
+[node name="WaveLabel" type="Label" parent="VBoxContainer" unique_id=260454068]
+layout_mode = 2
+text = "Wave: 0 / 3"
+
+[node name="StartWaveButton" type="Button" parent="." unique_id=618383458]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -80.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 20
+text = "Start wave"
+
+[node name="HPLabel" type="Label" parent="." unique_id=606249508]
+layout_mode = 1
+offset_right = 414.0
+offset_bottom = 79.0
+theme_override_font_sizes/font_size = 28
+text = "HP"
+horizontal_alignment = 1

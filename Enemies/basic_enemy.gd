@@ -12,6 +12,10 @@ var isStunned: bool = false
 
 #var hp = 100
 
+@export var reward: int = 25
+var reached_base: bool = false
+var is_dead: bool = false
+
 signal healthChanged(current_hp: float, max_hp: float)
 @export var max_hp: float = 100.0
 var hp: float = 100.0:
@@ -35,10 +39,12 @@ func _process(delta: float) -> void:
 		for body in kolizja.get_overlapping_bodies():
 			if body.has_method("take_damage"):
 				body.take_damage(100)
+				reached_base = true
 				hp = 0
 				break
 			elif "hp" in body:
 				body.hp -= 100
+				reached_base = true
 				hp = 0
 				break
 
@@ -47,6 +53,11 @@ func _process(delta: float) -> void:
 		die()
 	
 func die() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	if not reached_base:
+		Globals.add_money(reward)
 	# miejsce na animacje czy cos
 	EnemyFactory.plsKill(self)
 
@@ -93,4 +104,5 @@ func damage(damage: int, tower_type: TowerFactory.towerType):
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Base"):
+		reached_base = true
 		die()

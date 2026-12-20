@@ -1,5 +1,7 @@
 extends Node2D
 
+signal enemy_removed(remaining_count: int)
+
 var basicEnemy: PackedScene = preload("res://Enemies/basic_enemy.tscn")
 var enemies: Array[Variant]
 
@@ -24,19 +26,28 @@ func getFistEnemyInRange(origin: Vector2, range: float) -> Variant:
 		if distance < 300:
 			return enemy
 	return null
-	
+
+# Stare plsKill()
+#func plsKill(victim: Variant) -> void:
+	#for enemyIndex in range(enemies.size()):
+		#if enemyIndex >= enemies.size():
+			#return
+		#if enemies.get(enemyIndex) == victim:
+			#enemies.remove_at(enemyIndex)
+			#victim.call_deferred("free")
+
+# Nowe plsKill()
 func plsKill(victim: Variant) -> void:
-	for enemyIndex in range(enemies.size()):
-		if enemyIndex >= enemies.size():
-			return
-		if enemies.get(enemyIndex) == victim:
-			enemies.remove_at(enemyIndex)
-			victim.call_deferred("free")
-	
-func _unhandled_input(event) -> void:
-	if Input.is_action_just_pressed("spawn_enemy"):
+	var index: int = enemies.find(victim)
+	if index != -1:
+		enemies.remove_at(index)
+		victim.call_deferred("free")
+		enemy_removed.emit(enemies.size())
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("spawn_enemy"):
 		spawnBasicEnemy()
-	if Input.is_action_just_pressed("towered"):
+	if event.is_action_pressed("towered"):
 		TowerFactory.spawnTower(get_global_mouse_position())
 
 func reset() -> void:
