@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://c0dqaj3anvmb0"]
+
+[ext_resource type="Script" uid="uid://ccenwxw6lrv8e" path="res://Game_UI/defeat_screen.gd" id="1_defeat"]
+
+[node name="DefeatScreen" type="Control" unique_id=781086048]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_defeat")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=965919489]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.02, 0.02, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1955474641]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1183893566]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1206996519]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 61
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 61
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=969906641]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=210610672]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "DEFEAT"
+horizontal_alignment = 1
+
+[node name="SummaryLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=719036856]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Blast Furnace has been destroyed!"
+horizontal_alignment = 1
+
+[node name="ButtonsBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1940221103]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RetryButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonsBox" unique_id=230372991]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Retry Level"
+
+[node name="ExitMenuButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonsBox" unique_id=1929890647]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Exit to Menu"

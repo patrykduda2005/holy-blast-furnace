@@ -71,5 +71,7 @@ func _check_wave_cleared() -> void:
 	wave_active = false
 	Globals.wave_state_changed.emit(false)
 	print("[INFO] Wave ", current_wave, " ended - BREAK!")
+	if Globals.player_hp <= 0.0:
+		return
 	if current_wave >= waves_config.size():
 		Globals.all_waves_cleared.emit()

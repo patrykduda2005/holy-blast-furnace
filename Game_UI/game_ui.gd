@@ -9,17 +9,24 @@ extends Control
 @onready var money_label: Label = $VBoxContainer/MoneyLabel
 @onready var wave_label: Label = $VBoxContainer/WaveLabel
 @onready var start_wave_button: Button = $StartWaveButton
+@onready var defeat_screen: Control = $DefeatScreen
+@onready var victory_screen: Control = $VictoryScreen
+
+var _current_wave: int = 0
+var _total_waves: int = 0
+var _game_ended: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	dzialko.pressed.connect(_on_dzialko_pressed)
 	fister.pressed.connect(_on_fister_pressed)
 	grabber.pressed.connect(_on_grabber_pressed)
 	walec.pressed.connect(_on_walec_pressed)
 	
-	dzialko.tooltip_text = "Działko (%d)" % TowerFactory.get_tower_cost(TowerFactory.towerType.dzialko)
+	dzialko.tooltip_text = "Cannon (%d)" % TowerFactory.get_tower_cost(TowerFactory.towerType.dzialko)
 	grabber.tooltip_text = "Grabber (%d)" % TowerFactory.get_tower_cost(TowerFactory.towerType.grabber)
-	walec.tooltip_text = "Walec (%d)" % TowerFactory.get_tower_cost(TowerFactory.towerType.walec)
+	walec.tooltip_text = "Roller (%d)" % TowerFactory.get_tower_cost(TowerFactory.towerType.walec)
 	fister.tooltip_text = "Fister (%d)" % TowerFactory.get_tower_cost(TowerFactory.towerType.fister)
 	
 	if start_wave_button != null:
@@ -46,11 +53,13 @@ func _on_money_changed(new_amount: int) -> void:
 	fister.disabled = not Globals.can_afford(TowerFactory.get_tower_cost(TowerFactory.towerType.fister))	
 
 func _on_wave_changed(current_wave: int, total_waves: int) -> void:
+	_current_wave = current_wave
+	_total_waves = total_waves
 	if wave_label != null:
 		wave_label.text = "Wave: %d / %d" % [current_wave, total_waves]
 
 func _on_wave_state_changed(is_wave_active: bool) -> void:
-	if start_wave_button == null:
+	if start_wave_button == null or _game_ended:
 		return
 	start_wave_button.disabled = is_wave_active
 	
@@ -60,11 +69,18 @@ func _on_wave_state_changed(is_wave_active: bool) -> void:
 		start_wave_button.text = "Next wave"
 
 func _on_all_waves_cleared() -> void:
+	if _game_ended or Globals.player_hp <= 0.0:
+		return
+	_game_ended = true
 	if start_wave_button != null:
 		start_wave_button.disabled = true
 		start_wave_button.text = "You've won!"
+	if victory_screen != null:
+		victory_screen.show_screen(Globals.player_hp, Globals.max_player_hp, Globals.money)
 
 func _on_start_wave_pressed() -> void:
+	if _game_ended:
+		return
 	Globals.start_wave.emit()
 
 func _on_player_hp_changed(current_hp: float, max_hp: float) -> void:
@@ -74,6 +90,11 @@ func _on_player_hp_changed(current_hp: float, max_hp: float) -> void:
 func _on_player_died() -> void:
 	if hp_label != null:
 		hp_label.text = "Furnace HP: 0 / %d - DESTROYED!" % int(Globals.max_player_hp)
+	if _game_ended:
+		return
+	_game_ended = true
+	if defeat_screen != null:
+		defeat_screen.show_screen(_current_wave, _total_waves)
 
 func _on_dzialko_pressed() -> void:
 	Globals.selected_tower.emit(0)
