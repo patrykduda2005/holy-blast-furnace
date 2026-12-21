@@ -6,8 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bf7yjcexod34g" path="res://textures/fister.png" id="3_sx3ql"]
 [ext_resource type="Texture2D" uid="uid://o6c1fm7iy2vq" path="res://textures/grabber.png" id="4_62j1o"]
 [ext_resource type="Texture2D" uid="uid://bbr2vioy2elff" path="res://textures/walec.png" id="5_atamf"]
-[ext_resource type="PackedScene" path="res://Game_UI/defeat_screen.tscn" id="6_defeat"]
-[ext_resource type="PackedScene" path="res://Game_UI/victory_screen.tscn" id="7_victory"]
+[ext_resource type="PackedScene" uid="uid://c0dqaj3anvmb0" path="res://Game_UI/defeat_screen.tscn" id="6_defeat"]
+[ext_resource type="PackedScene" uid="uid://duqo8dy3smyus" path="res://Game_UI/victory_screen.tscn" id="7_victory"]
 
 [node name="Game_UI" type="Control" unique_id=553417727]
 process_mode = 3
@@ -103,11 +103,12 @@ offset_bottom = 79.0
 theme_override_font_sizes/font_size = 28
 text = "HP"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="DefeatScreen" parent="." instance=ExtResource("6_defeat")]
+[node name="DefeatScreen" parent="." unique_id=1115696744 instance=ExtResource("6_defeat")]
 visible = false
 layout_mode = 1
 
-[node name="VictoryScreen" parent="." instance=ExtResource("7_victory")]
+[node name="VictoryScreen" parent="." unique_id=1810737080 instance=ExtResource("7_victory")]
 visible = false
 layout_mode = 1
