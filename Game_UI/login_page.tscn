@@ -43,7 +43,7 @@ layout_mode = 2
 
 [node name="PasswordLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=2070363856]
 layout_mode = 2
-text = "PASSWORDIAN"
+text = "PASSWORD"
 horizontal_alignment = 1
 
 [node name="PasswordInput" type="LineEdit" parent="CenterContainer/VBoxContainer" unique_id=1919942655]
@@ -51,4 +51,4 @@ layout_mode = 2
 
 [node name="login" type="Button" parent="CenterContainer/VBoxContainer" unique_id=78201934]
 layout_mode = 2
-text = "Log INN nigggerze"
+text = "LOG IN"
