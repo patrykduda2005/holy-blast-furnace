@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bdqmhm852qcnw" path="res://Menu/settings.gd" id="1_e56cd"]
 [ext_resource type="Texture2D" uid="uid://km6t2guc3h3l" path="res://textures/Basic_map_1.jpg" id="1_jf1j2"]
 [ext_resource type="Script" uid="uid://bic5mkvyvl436" path="res://Menu/menu.gd" id="1_u03px"]
+[ext_resource type="PackedScene" uid="uid://dsg7eqv26lnim" path="res://Game_UI/login_page.tscn" id="4_crea4"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_xrxaf"]
 
@@ -290,3 +291,10 @@ offset_top = 560.0
 offset_right = 468.0
 offset_bottom = 603.0
 text = "Save"
+
+[node name="LoginPage" parent="." unique_id=772121686 instance=ExtResource("4_crea4")]
+layout_mode = 1
+offset_left = 475.5
+offset_top = 277.5
+offset_right = -453.5
+offset_bottom = -267.5
