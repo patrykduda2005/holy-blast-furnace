@@ -27,7 +27,8 @@ func _on_exit_to_menu_pressed() -> void:
 	Engine.time_scale = 1
 
 func _on_quit_pressed() -> void:
-	print("Nara frajerze")
+	# print("Nara frajerze")
+	GameLogger.info("EscapeMenu", "Left the game")
 	get_tree().quit()
 
 func _escapeMenu() -> void:

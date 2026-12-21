@@ -8,7 +8,7 @@ var enemies: Array[Variant]
 var enemyPath: Path2D # EnemyPath przy zaladowaniu poziomu musi sie tutaj wczytac
 
 func _ready() -> void:
-	print("[INFO] EnemyFactory loaded")
+	GameLogger.info("EnemyFactory", "EnemyFactory loaded")
 
 
 func spawnBasicEnemy() -> void:

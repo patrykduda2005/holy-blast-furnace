@@ -60,7 +60,8 @@ func _on_singleplayer_pressed() -> void:
 	
 	single_menu.visible = !single_menu.visible
 	single_label.visible = !single_label.visible
-	print("Singleplayer button pressed\n")
+	GameLogger.info("Menu", "Selected singleplayer")
+	# print("Singleplayer button pressed\n")
 
 #Wybór poziomu singleplayer
 func _on_level_button_pressed(level_name: String) -> void:
@@ -70,7 +71,8 @@ func _on_level_button_pressed(level_name: String) -> void:
 		get_tree().change_scene_to_file(scene_path)
 		
 	else:
-		print("Scena jeszcze nie istnieje: ", scene_path)
+		GameLogger.error("Menu", "Scene doesn't exist yet")
+		# print("Scena jeszcze nie istnieje: ", scene_path)
 
 #Kreator mapy
 func _on_map_creator_pressed() -> void:
@@ -84,7 +86,8 @@ func _on_map_creator_pressed() -> void:
 	
 	mapcreator_menu.visible = !mapcreator_menu.visible
 	mapcreator_label.visible = !mapcreator_label.visible
-	print("Map Creator button pressed")
+	# print("Map Creator button pressed")
+	GameLogger.info("Menu", "Selected Map Creator")
 	
 	if mapcreator_menu.visible:
 		_refresh_saved_maps()
@@ -96,7 +99,8 @@ func _on_new_map_pressed() -> void:
 		get_tree().change_scene_to_file(map_creator)
 		Globals.menu_on = false
 	else:
-		print("Błąd :O")
+		GameLogger.error("Menu", "Couldn't open new map")
+		# print("Błąd :O")
 
 func _on_saved_map_pressed(map_name: String) -> void:
 	Globals.current_custom_map_name = map_name
@@ -129,9 +133,11 @@ func _on_settings_button_pressed() -> void:
 	
 	settings_menu.visible = !settings_menu.visible
 	save_btn.visible = !save_btn.visible
-	print("Settings button pressed\n")
+	GameLogger.info("Menu", "Selected Settings")
+	# print("Settings button pressed\n")
 
 #Wyjście z gry
 func _on_exit_pressed() -> void:
-	print("Exit button pressed\n")
+	GameLogger.info("Menu", "Left the game")
+	# print("Exit button pressed\n")
 	get_tree().quit()

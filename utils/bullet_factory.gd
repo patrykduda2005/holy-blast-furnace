@@ -4,7 +4,7 @@ var bulletNode: PackedScene = preload("res://Towers/bullet/bullet.tscn")
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	print("[INFO] BulletFactory loaded")
+	GameLogger.info("BulletFactory", "BulletFactory loaded")
 
 
 func spawnBullet(spawnPoint: Vector2) -> void:

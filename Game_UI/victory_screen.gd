@@ -58,7 +58,7 @@ func _on_next_level_pressed() -> void:
 		get_tree().change_scene_to_file(next_path)
 	else:
 		summary_label.text = "Next level is not available yet!"
-		print("[INFO] Next level scene does not exist yet: ", next_path)
+		GameLogger.warn("VictoryScreen", "Next level scene does not exist yet: " + next_path)
 
 
 func _on_retry_pressed() -> void:

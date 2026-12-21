@@ -61,7 +61,7 @@ func _on_back_button_pressed() ->void:
 		get_tree().change_scene_to_file(scene_path)
 		Globals.menu_on = true
 	else:
-		print("Sorry gregory")
+		GameLogger.error("MapCreatorUI", "Menu scene not found: " + scene_path)
 	pass
 
 func _on_zoom_slider_changed(value: float) -> void:

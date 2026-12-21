@@ -98,16 +98,20 @@ func _on_player_died() -> void:
 
 func _on_dzialko_pressed() -> void:
 	Globals.selected_tower.emit(0)
-	print("Turret choice: dzialko")
+	GameLogger.info("GameUI", "Turret choice: dzialko")
+	# print("Turret choice: dzialko")
 
 func _on_fister_pressed() -> void:
 	Globals.selected_tower.emit(3)
-	print("Turret choice: fister")
+	GameLogger.info("GameUI", "Turret choice: fister")
+	# print("Turret choice: fister")
 
 func _on_grabber_pressed() -> void:
 	Globals.selected_tower.emit(1)
-	print("Turret choice: grabber")
+	GameLogger.info("GameUI", "Turret choice: grabber")
+	# print("Turret choice: grabber")
 
 func _on_walec_pressed() -> void:
 	Globals.selected_tower.emit(2)
-	print("Turret choice: walec")
+	GameLogger.info("GameUI", "Turret choice: walec")
+	# print("Turret choice: walec")

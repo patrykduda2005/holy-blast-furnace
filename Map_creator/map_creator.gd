@@ -95,7 +95,7 @@ func load_existing_map(map_name: String) -> void:
 	var loaded_data: MapData = SqLiteManager.load_map(map_name)
 	
 	if loaded_data == null:
-		print("load_existing_map: Nie znaleziono mapy w bazie: " + map_name)
+		GameLogger.error("MapCreator", "Map not found in database: " + map_name)
 		resize_map(initial_width, initial_height)
 		return
 	
@@ -218,13 +218,13 @@ func _update_history_buttons() -> void:
 func _on_save_pressed(map_name: String) -> void:
 	var status: Dictionary = map_data.validate()
 	if not bool(status.get("is_valid", false)):
-		print("Mapa niekompletna — nie można zapisać: ", status)
+		GameLogger.warn("MapCreator", "Incomplete map — cannot save: " + str(status))
 		return
 
 	var final_name: String = map_name if not map_name.is_empty() else "Nowa_mapa"
 	map_data.map_name = final_name
 	if SqLiteManager.save_map(final_name, map_data):
-		print("Zapisano mapę w SQLite: ", final_name)
+		GameLogger.info("MapCreator", "Map saved to SQLite: " + final_name)
 	else:
 		push_error("Błąd zapisu mapy do SQLite.")
 
@@ -232,13 +232,13 @@ func _on_save_pressed(map_name: String) -> void:
 func _on_test_pressed(map_name: String) -> void:
 	var status: Dictionary = map_data.validate()
 	if not bool(status.get("is_valid", false)):
-		print("Mapa niekompletna — nie można przetestować.")
+		GameLogger.warn("MapCreator", "Incomplete map — cannot test.")
 		return
 	
 	var final_name: String = map_name if not map_name.is_empty() else "_temp_test"
 	map_data.map_name = final_name
 	SqLiteManager.save_map(final_name, map_data)
-	print("Test: ", map_name)
+	GameLogger.info("MapCreator", "Testing map: " + final_name)
 	
 	Globals.current_custom_map_name = final_name
 	get_tree().change_scene_to_file("res://lvl_singleplayer/lvl_1/lvl_1.tscn")
@@ -254,9 +254,9 @@ func _apply_snapshot(snap: Dictionary) -> void:
 func _debug_save() -> void:
 	var status := map_data.validate()
 	if not status["is_valid"]:
-		print("Nie można zapisać — brakuje elementów: ", status)
+		GameLogger.warn("MapCreator", "Cannot save — missing elements: " + str(status))
 		return
-	print("JSON gotowy do SQLite:\n", map_data.to_json_string())
+	GameLogger.debug("MapCreator", "JSON ready for SQLite: " + map_data.to_json_string())
 
 func _on_map_size_applied(new_width: int, new_height: int) -> void:
 	map_data.resize(new_width, new_height)
@@ -280,7 +280,7 @@ func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_F1):
 		show_f1 = !show_f1
 	if show_f1:
-			print("focus=", get_viewport().gui_get_focus_owner(), " zoom=", camera.zoom, " pos=", camera.position, " panning=", _is_panning)
+			GameLogger.debug("MapCreator", "focus=%s zoom=%s pos=%s panning=%s" % [str(get_viewport().gui_get_focus_owner()), str(camera.zoom), str(camera.position), str(_is_panning)])
 
 	var move_dir: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if move_dir != Vector2.ZERO:
