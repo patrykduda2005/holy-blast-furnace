@@ -3,7 +3,8 @@ extends Node
 var db: SQLite
 # user:// działa zarówno w edytorze, jak i po wyeksportowaniu gry do .exe
 var db_path: String = "user://settings.db"
-var maps_db_path: String = "user://maps.db"
+var maps_db_path: String = "user://general_database.db"
+var users_db_path: String = "user://general_database.db"
 
 const SQLiteManagerScript = preload("res://Database/SQLite_manager.gd")
 @export var custom_maps_container: VBoxContainer # Przeciągnij CustomMapsList w Inspektorze
@@ -12,12 +13,28 @@ const SQLiteManagerScript = preload("res://Database/SQLite_manager.gd")
 @onready var map_names: Array[String]
 
 func _ready() -> void:
-	init_db()
+	init_db_settings()
+	init_db_users()
 	apply_saved_settings()
-	map_names = get_all_map_names()
+	#map_names = get_all_map_names()
 
+func init_db_users() -> void:
+	db = SQLite.new()
+	db.path = users_db_path
+	db.open_db()
+	
+	var create_query: String = """
+	CREATE TABLE IF NOT EXISTS users (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		username VARCHAR NOT NULL,
+		password VARCHAR NOT NULL
+	);
+	"""
+	db.query(create_query)
 
-func init_db() -> void:
+	db.close_db()
+
+func init_db_settings() -> void:
 	db = SQLite.new()
 	db.path = db_path
 	db.open_db()
@@ -93,8 +110,10 @@ func _open_maps_db() -> SQLite:
 			width INTEGER NOT NULL,
 			height INTEGER NOT NULL,
 			map_json TEXT NOT NULL,
-			updated_at TEXT NOT NULL
+			updated_at TEXT NOT NULL,
+			username VARCHAR
 		);
+		
 	""")
 	return db
 
@@ -110,8 +129,8 @@ func save_map(map_name: String, map_data: MapData) -> bool:
 
 	var now: String = Time.get_datetime_string_from_system()
 	var sql: String = """
-		INSERT INTO maps (name, width, height, map_json, updated_at)
-		VALUES (?, ?, ?, ?, ?)
+		INSERT INTO maps (name, width, height, map_json, updated_at, username)
+		VALUES (?, ?, ?, ?, ?, ?)
 		ON CONFLICT(name) DO UPDATE SET
 			width = excluded.width,
 			height = excluded.height,
@@ -124,6 +143,7 @@ func save_map(map_name: String, map_data: MapData) -> bool:
 		map_data.size.y,
 		map_data.to_json_string(),
 		now,
+		Globals.loginned_user,
 	])
 	db.close_db()
 	if ok:
@@ -160,10 +180,61 @@ func get_all_map_names() -> Array[String]:
 	if db == null:
 		return names
 
-	if db.query("SELECT name FROM maps ORDER BY updated_at DESC;"):
+	if db.query_with_bindings("SELECT name FROM maps WHERE maps.username == ? ORDER BY updated_at DESC;", [Globals.loginned_user]):
 		for item: Variant in db.query_result:
 			var row: Dictionary = item as Dictionary
 			names.append(str(row.get("name", "")))
 
 	db.close_db()
 	return names
+
+func create_new_user(username: String, password: String) -> void:
+	db.open_db()
+	var query: String = "INSERT INTO users (username, password) VALUES (?, ?)"
+	db.query_with_bindings(query, [username, password])
+	db.close_db()
+	GameLogger.info("SQLite", "New user: %s !" % [username])
+	print("He used this password: " + password + ". Isn't it a lame password ?! Haha")
+	
+func get_all_users_names() -> Array[String]:
+	var names: Array[String] = []
+	var db: SQLite = SQLite.new()
+	db.path = users_db_path
+	if db == null:
+		return names
+
+	if db.query("SELECT username FROM users DISTINCT;"):
+		for item: Variant in db.query_result:
+			var row: Dictionary = item as Dictionary
+			names.append(str(row.get("name", "")))
+
+	db.close_db()
+	return names
+
+	
+func does_user_exist(user: String) -> bool:
+	var is_there_question_bang = false
+	var db: SQLite = SQLite.new()
+	db.path = users_db_path
+	db.open_db()
+
+	if db.query_with_bindings("SELECT username FROM users WHERE username == ?;", [user]):
+		print('valid query')
+		is_there_question_bang = !db.query_result.is_empty()
+	db.close_db()
+	return is_there_question_bang
+
+func validate_user(username: String, password: String) -> bool:
+	var is_user_valid = false
+	var db: SQLite = SQLite.new()
+	db.path = users_db_path
+	db.open_db()
+	
+	if db.query_with_bindings(
+		"SELECT username, password FROM users WHERE username == ? AND password == ?;",
+		 [username, password]):
+		is_user_valid = !db.query_result.is_empty()
+
+	db.close_db()
+	return is_user_valid
+	
