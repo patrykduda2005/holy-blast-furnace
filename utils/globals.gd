@@ -20,6 +20,8 @@ var max_player_hp: float = 500.0
 var money: int = 200
 var current_custom_map_name: String = ""
 
+var loginned_user: String = ""
+
 func _ready() -> void:
 	timer = Timer.new()
 	timer.wait_time = 1.0      
@@ -57,3 +59,10 @@ func spend_money(cost: int) -> bool:
 	money -= cost
 	money_changed.emit(money)
 	return true
+
+func login(user: String):
+	self.loginned_user = user
+func is_logged_in() -> bool:
+	return !self.loginned_user.is_empty()
+func logout():
+	self.loginned_user = ""

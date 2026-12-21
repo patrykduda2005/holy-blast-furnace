@@ -114,7 +114,7 @@ func _refresh_saved_maps() -> void:
 		mapcreator_vbox.remove_child(child)
 		child.queue_free()
 	
-	for map_name: String in map_names:
+	for map_name: String in SqLiteManager.map_names:
 		var btn := Button.new()
 		btn.text = map_name
 		btn.pressed.connect(_on_saved_map_pressed.bind(map_name))
