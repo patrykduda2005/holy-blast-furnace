@@ -35,7 +35,7 @@ func start_next_wave() -> void:
 	
 	var next_wave: int = current_wave + 1
 	if not waves_config.has(next_wave):
-		print("[INFO] All waves have been beaten")
+		GameLogger.info("WaveManager", "All waves have already been beaten")
 		return
 	
 	current_wave = next_wave
@@ -47,6 +47,7 @@ func start_next_wave() -> void:
 	Globals.wave_changed.emit(current_wave, waves_config.size())
 	Globals.wave_state_changed.emit(true)
 	spawn_timer.start()
+	GameLogger.info("WaveManager", "Wave %d / %d started (%d enemies)" % [current_wave, waves_config.size(), enemies_left_to_spawn])
 
 func _on_spawn_timer_timeout() -> void:
 	if enemies_left_to_spawn > 0:
@@ -70,8 +71,9 @@ func _check_wave_cleared() -> void:
 	
 	wave_active = false
 	Globals.wave_state_changed.emit(false)
-	print("[INFO] Wave ", current_wave, " ended - BREAK!")
+	GameLogger.info("WaveManager", "Wave %d ended - BREAK!" % current_wave)
 	if Globals.player_hp <= 0.0:
 		return
 	if current_wave >= waves_config.size():
+		GameLogger.info("WaveManager", "All waves cleared - VICTORY!")
 		Globals.all_waves_cleared.emit()

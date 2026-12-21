@@ -17,11 +17,14 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+GameLogger="*uid://b34qhi5wa33vt"
 EnemyFactory="*uid://4at7cra8vwg8"
 Globals="*uid://cjcw4rq2wbtil"
 BulletFactory="*uid://duj72o7noxevh"
 TowerFactory="*uid://cdjbkjf1dsu84"
 SqLiteManager="*uid://jkmpsp6k87bd"
+MonitorManager="*uid://cmjftq58wj0pi"
+MonitorOverlay="*uid://or7bjyi3q8qe"
 
 [display]
 

@@ -46,7 +46,7 @@ func save_settings(window_mode: String, resolution: String) -> void:
 	var query: String = "UPDATE settings SET window_mode = ?, resolution = ? WHERE id = 1;"
 	db.query_with_bindings(query, [window_mode, resolution])
 	db.close_db()
-	print("[SQLite] Zapisano ustawienia: ", window_mode, " | ", resolution)
+	GameLogger.info("SQLite", "Settings saved: %s | %s" % [window_mode, resolution])
 	apply_video_settings(window_mode, resolution)
 
 
@@ -83,7 +83,7 @@ func _open_maps_db() -> SQLite:
 	var db := SQLite.new()
 	db.path = maps_db_path
 	if not db.open_db():
-		push_error("Nie udało się otworzyć bazy map: " + maps_db_path)
+		GameLogger.error("SQLite", "Failed to open maps DB: " + maps_db_path)
 		return null
 	
 	db.query("""
@@ -126,6 +126,10 @@ func save_map(map_name: String, map_data: MapData) -> bool:
 		now,
 	])
 	db.close_db()
+	if ok:
+		GameLogger.info("SQLite", "Saved map: " + clean_name)
+	else:
+		GameLogger.error("SQLite", "Failed to save map: " + clean_name)
 	return ok
 
 
@@ -142,6 +146,7 @@ func load_map(map_name: String) -> MapData:
 	db.close_db()
 
 	if not ok or result.is_empty():
+		GameLogger.warn("SQLite", "Map not found in DB: " + map_name.strip_edges())
 		return null
 
 	var row: Dictionary = result[0] as Dictionary

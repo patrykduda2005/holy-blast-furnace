@@ -20,7 +20,7 @@ const TOWER_COST: Dictionary ={
 var selected_tower_type: towerType = towerType.grabber
 
 func _ready() -> void:
-	print("[INFO] TowerFactory loaded")
+	GameLogger.info("TowerFactory", "TowerFactory loaded")
 	Globals.selected_tower.connect(_on_selected_tower)
 
 func get_tower_cost(type: towerType) -> int:
@@ -35,13 +35,15 @@ func spawnTower(spawnPoint: Vector2) -> void:
 	
 	var cost: int = get_tower_cost(selected_tower_type)
 	if not Globals.spend_money(cost):
-		print("[INFO] Not enough money! You need: ", cost, ", You have: ", Globals.money)
+		GameLogger.warn("TowerFactory", "Not enough money! Need: %d, Have: %d" % [cost, Globals.money])
 		return
 	
 	var touretInstance: Variant = touretNode.instantiate()
 	touretInstance.type = selected_tower_type
 	towersNode.add_child.call_deferred(touretInstance)
 	touretInstance.set_position(spawnPoint)
+	var tower_name: String = towerType.keys()[selected_tower_type]
+	GameLogger.info("TowerFactory", "Placed tower: %s at %s (cost: %d)" % [tower_name, str(spawnPoint), cost])
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
