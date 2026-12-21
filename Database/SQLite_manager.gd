@@ -189,9 +189,10 @@ func get_all_map_names() -> Array[String]:
 	return names
 
 func create_new_user(username: String, password: String) -> void:
+	var hashed_password = password.sha256_text()
 	db.open_db()
 	var query: String = "INSERT INTO users (username, password) VALUES (?, ?)"
-	db.query_with_bindings(query, [username, password])
+	db.query_with_bindings(query, [username, hashed_password])
 	db.close_db()
 	GameLogger.info("SQLite", "New user: %s !" % [username])
 	print("He used this password: " + password + ". Isn't it a lame password ?! Haha")
@@ -225,6 +226,7 @@ func does_user_exist(user: String) -> bool:
 	return is_there_question_bang
 
 func validate_user(username: String, password: String) -> bool:
+	var hashed_password = password.sha256_text()
 	var is_user_valid = false
 	var db: SQLite = SQLite.new()
 	db.path = users_db_path
@@ -232,7 +234,7 @@ func validate_user(username: String, password: String) -> bool:
 	
 	if db.query_with_bindings(
 		"SELECT username, password FROM users WHERE username == ? AND password == ?;",
-		 [username, password]):
+		 [username, hashed_password]):
 		is_user_valid = !db.query_result.is_empty()
 
 	db.close_db()

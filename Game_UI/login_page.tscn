@@ -51,4 +51,4 @@ layout_mode = 2
 
 [node name="login" type="Button" parent="CenterContainer/VBoxContainer" unique_id=78201934]
 layout_mode = 2
-text = "LOG IN"
+text = "Log In"
