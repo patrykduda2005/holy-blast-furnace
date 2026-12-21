@@ -1,0 +1,2316 @@
+./Menu/settings.gd
+extends Control
+
+@onready var window_btn: MenuButton = $VBoxContainer/Window
+@onready var resolution_btn: MenuButton = $VBoxContainer/Resolution
+@onready var save_btn: Button = $"../SaveSettingsButton"
+
+var selected_window: String = "Windowed"
+var selected_resolution: String = "1920x1080"
+
+
+func _ready() -> void:
+	# 1. Dodajemy opcje do MenuButton (Window)
+	var win_popup: PopupMenu = window_btn.get_popup()
+	win_popup.clear()
+	win_popup.add_item("Windowed")
+	win_popup.add_item("Fullscreen")
+	win_popup.id_pressed.connect(_on_window_selected)
+
+	# 2. Dodajemy opcje do MenuButton (Resolution)
+	var res_popup: PopupMenu = resolution_btn.get_popup()
+	res_popup.clear()
+	res_popup.add_item("1280x720")
+	res_popup.add_item("1600x900")
+	res_popup.add_item("1920x1080")
+	res_popup.id_pressed.connect(_on_resolution_selected)
+
+	# 3. Wczytujemy zapisane wartości z bazy SQLite
+	var current_data: Dictionary = SqLiteManager.load_settings()
+	selected_window = current_data["window_mode"]
+	selected_resolution = current_data["resolution"]
+
+	window_btn.text = "Screen: " + selected_window
+	resolution_btn.text = "Resolution: " + selected_resolution
+
+	# 4. Podpinamy przycisk SaveSettingsButton
+	save_btn.pressed.connect(_on_save_settings_button_pressed)
+
+
+func _on_window_selected(id: int) -> void:
+	selected_window = window_btn.get_popup().get_item_text(id)
+	window_btn.text = "Screen: " + selected_window
+
+
+func _on_resolution_selected(id: int) -> void:
+	selected_resolution = resolution_btn.get_popup().get_item_text(id)
+	resolution_btn.text = "Resolution: " + selected_resolution
+
+
+func _on_save_settings_button_pressed() -> void:
+	SqLiteManager.save_settings(selected_window, selected_resolution)
+./Menu/escape_menu.gd
+extends Control
+
+@onready var quit: Button = $MarginContainer/VBoxContainer/Quit
+@onready var exit_to_menu: Button = $MarginContainer/VBoxContainer/ExitToMenu
+@onready var resume: Button = $MarginContainer/VBoxContainer/Resume
+
+#var escape_menu: Control
+var paused: bool = false 
+
+func _ready() -> void:
+	exit_to_menu.pressed.connect(_on_exit_to_menu_pressed)
+	quit.pressed.connect(_on_quit_pressed)
+	resume.pressed.connect(_on_resume_pressed)
+
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("EscapeMenu"):
+		_escapeMenu()
+	pass
+
+func _on_resume_pressed() -> void:
+	_escapeMenu()
+
+func _on_exit_to_menu_pressed() -> void:
+	Globals.menu_on = true
+	EnemyFactory.reset()
+	get_tree().change_scene_to_file("res://Menu/Menu.tscn")
+
+func _on_quit_pressed() -> void:
+	print("Nara frajerze")
+	get_tree().quit()
+
+func _escapeMenu() -> void:
+	if paused:
+		Globals.menu_on = false
+		self.hide()
+		Engine.time_scale = 1
+	else:
+		Globals.menu_on = true
+		self.show()
+		Engine.time_scale = 0
+	
+	paused = !paused
+./Menu/Menu.tscn
+[gd_scene format=3 uid="uid://574ung7kdpsg"]
+
+[ext_resource type="Script" uid="uid://bdqmhm852qcnw" path="res://Menu/settings.gd" id="1_e56cd"]
+[ext_resource type="Texture2D" uid="uid://km6t2guc3h3l" path="res://textures/Basic_map_1.jpg" id="1_jf1j2"]
+[ext_resource type="Script" uid="uid://bic5mkvyvl436" path="res://Menu/menu.gd" id="1_u03px"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_esslf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kp23a"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4n7q5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_w4os3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_c8qlv"]
+
+[sub_resource type="Theme" id="Theme_t42ln"]
+VScrollBar/styles/grabber = SubResource("StyleBoxLine_esslf")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_kp23a")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_4n7q5")
+VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_w4os3")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_c8qlv")
+
+[node name="Control" type="Control" unique_id=1602911610]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_u03px")
+
+[node name="ColorRect" type="TextureRect" parent="." unique_id=251702207]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -800.0
+offset_top = -448.0
+offset_right = 800.0
+offset_bottom = 448.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_jf1j2")
+
+[node name="Main menu layout" type="CenterContainer" parent="." unique_id=672448618]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 192.0
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main menu layout" unique_id=1160771631]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Singleplayer" type="Button" parent="Main menu layout/VBoxContainer" unique_id=1672009867]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Singleplayer"
+
+[node name="Multiplayer" type="Button" parent="Main menu layout/VBoxContainer" unique_id=1130407961]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Muliplayer"
+
+[node name="Map Creator" type="Button" parent="Main menu layout/VBoxContainer" unique_id=205573515]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Map Creator"
+
+[node name="Settings" type="Button" parent="Main menu layout/VBoxContainer" unique_id=1990273734]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Settings"
+
+[node name="Exit" type="Button" parent="Main menu layout/VBoxContainer" unique_id=136615863]
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+text = "Exit"
+
+[node name="Singleplayer layout" type="CenterContainer" parent="." unique_id=1465223162]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 384.0
+offset_top = 120.0
+offset_right = -243.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GridContainer" type="GridContainer" parent="Singleplayer layout" unique_id=524025493]
+layout_mode = 2
+theme_override_constants/h_separation = 50
+theme_override_constants/v_separation = 50
+columns = 5
+
+[node name="lvl_1" type="Button" parent="Singleplayer layout/GridContainer" unique_id=564941102]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "1"
+
+[node name="lvl_2" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1495004972]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "2"
+
+[node name="lvl_3" type="Button" parent="Singleplayer layout/GridContainer" unique_id=654914480]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "3"
+
+[node name="lvl_4" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1201139560]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "4"
+
+[node name="lvl_5" type="Button" parent="Singleplayer layout/GridContainer" unique_id=859435555]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "5"
+
+[node name="lvl_6" type="Button" parent="Singleplayer layout/GridContainer" unique_id=675608571]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "6"
+
+[node name="lvl_7" type="Button" parent="Singleplayer layout/GridContainer" unique_id=169589774]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "7"
+
+[node name="lvl_8" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1965233776]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "8"
+
+[node name="lvl_9" type="Button" parent="Singleplayer layout/GridContainer" unique_id=78161536]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "9"
+
+[node name="lvl_10" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1223790963]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "10"
+
+[node name="lvl_11" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1417095115]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "11"
+
+[node name="lvl_12" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1651097174]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "12"
+
+[node name="lvl_13" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1701519750]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "13"
+
+[node name="lvl_14" type="Button" parent="Singleplayer layout/GridContainer" unique_id=765246823]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "14"
+
+[node name="lvl_15" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1042040640]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "15"
+
+[node name="lvl_16" type="Button" parent="Singleplayer layout/GridContainer" unique_id=2004558303]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "16"
+
+[node name="lvl_17" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1507000631]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "17"
+
+[node name="lvl_18" type="Button" parent="Singleplayer layout/GridContainer" unique_id=646774546]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "18"
+
+[node name="lvl_19" type="Button" parent="Singleplayer layout/GridContainer" unique_id=626272796]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "19"
+
+[node name="lvl_20" type="Button" parent="Singleplayer layout/GridContainer" unique_id=78905736]
+custom_minimum_size = Vector2(65, 65)
+layout_mode = 2
+text = "20"
+
+[node name="Settings layout" type="ScrollContainer" parent="." unique_id=1854653221]
+visible = false
+layout_mode = 0
+offset_left = 384.0
+offset_top = 120.0
+offset_right = 909.0
+offset_bottom = 530.0
+theme = SubResource("Theme_t42ln")
+draw_focus_border = true
+script = ExtResource("1_e56cd")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Settings layout" unique_id=837933903]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Window" type="MenuButton" parent="Settings layout/VBoxContainer" unique_id=1518342069]
+layout_mode = 2
+text = "Screen
+"
+alignment = 0
+item_count = 3
+popup/item_0/text = "Fullscreen"
+popup/item_0/id = 0
+popup/item_1/text = "Windowed"
+popup/item_1/id = 1
+popup/item_2/text = "Borderless Windowed"
+popup/item_2/id = 2
+
+[node name="Resolution" type="MenuButton" parent="Settings layout/VBoxContainer" unique_id=2002807437]
+layout_mode = 2
+text = "Resolution"
+alignment = 0
+item_count = 2
+popup/item_0/text = "1920x1080p"
+popup/item_0/id = 0
+popup/item_1/text = "800x600p"
+popup/item_1/id = 1
+
+[node name="SaveSettingsButton" type="Button" parent="." unique_id=925464891]
+visible = false
+layout_mode = 0
+offset_left = 408.0
+offset_top = 560.0
+offset_right = 468.0
+offset_bottom = 595.0
+text = "Save"
+./Menu/menu.gd
+extends Control
+
+var single_menu: Control
+var singleplayer_btn: Button
+var settings_menu: Control
+var settings_btn: Button
+var exit_btn: Button
+var save_btn: Button
+#var database: SQLite
+
+func _ready() -> void:
+	#zmienne
+	single_menu = $"Singleplayer layout"
+	singleplayer_btn = $"Main menu layout/VBoxContainer/Singleplayer"
+	single_menu.visible = false
+	settings_menu = $"Settings layout"
+	settings_btn = $"Main menu layout/VBoxContainer/Settings"
+	settings_menu.visible = false
+	exit_btn = $"Main menu layout/VBoxContainer/Exit"
+	save_btn = $"SaveSettingsButton"
+	save_btn.visible = false
+	
+	#akcja	
+	singleplayer_btn.pressed.connect(_on_singleplayer_pressed)
+	settings_btn.pressed.connect(_on_settings_button_pressed)
+	exit_btn.pressed.connect(_on_exit_pressed)
+	
+	for button: Button in $"Singleplayer layout/GridContainer".get_children():
+		button.pressed.connect(_on_level_button_pressed.bind(button.name))
+
+#Singleplayer
+func _on_singleplayer_pressed() -> void:
+	if(settings_menu.visible):
+		settings_menu.visible = !settings_menu.visible
+		save_btn.visible = !save_btn.visible
+	
+	single_menu.visible = !single_menu.visible
+	print("Singleplayer button pressed\n")
+
+#Wybór poziomu singleplayer
+func _on_level_button_pressed(level_name: String) -> void:
+	var scene_path: String = "res://lvl_singleplayer/%s/%s.tscn" % [level_name, level_name]
+	if ResourceLoader.exists(scene_path):
+		get_tree().change_scene_to_file(scene_path)
+		Globals.menu_on = false
+	else:
+		print("Scena jeszcze nie istnieje: ", scene_path)
+
+#Ustawienia
+func _on_settings_button_pressed() -> void:
+	if(single_menu.visible):
+		single_menu.visible = !single_menu.visible
+		
+	
+	settings_menu.visible = !settings_menu.visible
+	save_btn.visible = !save_btn.visible
+	print("Settings button pressed\n")
+
+#Wyjście z gry
+func _on_exit_pressed() -> void:
+	print("Exit button pressed\n")
+	get_tree().quit()
+
+#SQLite
+./Menu/escape_menu.tscn
+[gd_scene format=3 uid="uid://cry5xiud2p3y3"]
+
+[ext_resource type="Script" uid="uid://vypfgghwlqvg" path="res://Menu/escape_menu.gd" id="1_51l0s"]
+
+[node name="EscapeMenu" type="Control" unique_id=576044345]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_51l0s")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=2101534830]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 300.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1917019227]
+layout_mode = 2
+
+[node name="Resume" type="Button" parent="MarginContainer/VBoxContainer" unique_id=408551258]
+layout_mode = 2
+text = "Resume"
+
+[node name="Save" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1309607401]
+layout_mode = 2
+text = "Save"
+
+[node name="Settings" type="Button" parent="MarginContainer/VBoxContainer" unique_id=184427324]
+layout_mode = 2
+text = "Settings"
+
+[node name="ExitToMenu" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1389826248]
+layout_mode = 2
+text = "Exit to Menu"
+
+[node name="Quit" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1814170443]
+layout_mode = 2
+text = "Quit game"
+./Enemies/enemy_health_bar.tscn
+[gd_scene format=3 uid="uid://bmbidydy33hcx"]
+
+[ext_resource type="Texture2D" uid="uid://b1apmwus3a3of" path="res://textures/under_health_bar.png" id="1_4kwja"]
+[ext_resource type="Script" uid="uid://b6l7hg16dn3qv" path="res://Enemies/enemies_health_bar.gd" id="1_ak00o"]
+[ext_resource type="Texture2D" uid="uid://bbdw2tdaj8avr" path="res://textures/progres.png" id="2_8rr7w"]
+
+[node name="Enemy_health_bar" type="Control" unique_id=1026779488]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=1821354200]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -15.0
+offset_right = 40.0
+grow_horizontal = 2
+grow_vertical = 0
+nine_patch_stretch = true
+texture_under = ExtResource("1_4kwja")
+texture_progress = ExtResource("2_8rr7w")
+script = ExtResource("1_ak00o")
+./Enemies/enemies_health_bar.gd
+extends TextureProgressBar
+
+func set_health_bar(current_hp: float, max_hp: float) -> void:
+	max_value = max_hp
+	value = current_hp
+./Enemies/basic_enemy.tscn
+[gd_scene format=3 uid="uid://dc0cwe10vnq4s"]
+
+[ext_resource type="Texture2D" uid="uid://ccwtlcqf5sh5b" path="res://textures/Mad_square.jpg" id="1_221se"]
+[ext_resource type="Script" uid="uid://eokyshg0q405" path="res://Enemies/basic_enemy.gd" id="1_dvx36"]
+[ext_resource type="PackedScene" uid="uid://bmbidydy33hcx" path="res://Enemies/enemy_health_bar.tscn" id="3_gie15"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_khtlt"]
+size = Vector2(64, 64)
+
+[node name="Basic_enemy" type="PathFollow2D" unique_id=1559184484]
+script = ExtResource("1_dvx36")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1011952337]
+collision_layer = 8
+collision_mask = 4
+
+[node name="Tower" type="Sprite2D" parent="Area2D" unique_id=2038516357]
+position = Vector2(-2.6528796e-06, 3.5762787e-07)
+scale = Vector2(0.25396824, 0.25396827)
+texture = ExtResource("1_221se")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=450036187]
+shape = SubResource("RectangleShape2D_khtlt")
+
+[node name="Enemy_health_bar" parent="Area2D" unique_id=1026779488 instance=ExtResource("3_gie15")]
+offset_top = -40.0
+offset_bottom = -40.0
+metadata/_edit_use_anchors_ = true
+./Enemies/basic_enemy.gd
+extends PathFollow2D
+
+@export var run_speed: int = 50
+var kolizja
+
+# Wlasciwosci przeciwnika, od tych zmiennych zalezy dzialanie wiezyczek
+var durability: float = -1
+var hardness: float = -1
+var plasticity: float = -1
+
+var isStunned: bool = false
+
+#var hp = 100
+
+signal healthChanged(current_hp: float, max_hp: float)
+@export var max_hp: float = 100.0
+var hp: float = 100.0:
+	set(new_value):
+		hp = clamp(new_value, 0.0, max_hp)
+		healthChanged.emit(hp, max_hp)
+
+@onready var health_bar: TextureProgressBar = $Area2D/Enemy_health_bar/TextureProgressBar
+
+
+func _ready() -> void:
+	kolizja = $"./Area2D"
+	# Wyłącza zapętlanie ścieżki, aby wróg nie wracał na start po dotarciu do pieca
+	loop = false
+	healthChanged.connect(health_bar.set_health_bar)
+	health_bar.set_health_bar(hp, max_hp)
+
+
+func _process(delta: float) -> void:
+	if kolizja.has_overlapping_bodies():
+		for body in kolizja.get_overlapping_bodies():
+			if body.has_method("take_damage"):
+				body.take_damage(100)
+				hp = 0
+				break
+			elif "hp" in body:
+				body.hp -= 100
+				hp = 0
+				break
+
+	progress += run_speed * delta
+	if hp <= 0:
+		die()
+	
+func die() -> void:
+	# miejsce na animacje czy cos
+	EnemyFactory.plsKill(self)
+
+func setProperties(durability, hardness, plasticity):
+	assert(durability >= 0)
+	assert(hardness >= 0)
+	assert(plasticity >= 0)
+	self.durability = durability
+	self.hardness = hardness
+	self.plasticity = plasticity
+	
+func damage(damage: int, tower_type: TowerFactory.towerType):
+
+	match tower_type:
+		TowerFactory.towerType.grabber:
+			self.hp -= 10/(10 + self.durability) * damage
+			var temp_speed = self.run_speed
+			self.run_speed = 0
+			self.isStunned = true
+			await get_tree().create_timer(clamp(5/(5 + self.durability) * 1, 0.01, 0.99)).timeout
+			self.run_speed = temp_speed
+			self.isStunned = false
+		TowerFactory.towerType.walec:
+			self.hp -= 10/(10 + self.plasticity) * damage
+			self.run_speed -= 5/(5 + self.plasticity) * 20
+			if self.run_speed <= Globals.minimal_enemy_speed:
+				self.run_speed = Globals.minimal_enemy_speed
+			# Zamiast -5, ustawiamy minimalnie 0 (stoisz w miejscu, a nie jedziesz w tył)
+			if self.run_speed < 0: 
+				self.run_speed = 0.0
+		TowerFactory.towerType.fister:
+			self.hp -= 10/(10 + self.hardness) * damage
+		_:
+			return
+	pass
+
+
+
+
+#	if progress_ratio >= 1.0:
+#		# Tutaj dodajcie zadanie obrażeń bazie, np. GameManager.damage_base(10)
+#		queue_free()
+
+
+func _on_area_2d_body_entered(body: Node2D) -> void:
+	if body.is_in_group("Base"):
+		die()
+./Database/SQLite_manager.gd
+extends Node
+
+var db: SQLite
+# user:// działa zarówno w edytorze, jak i po wyeksportowaniu gry do .exe
+var db_path: String = "user://settings.db"
+
+
+func _ready() -> void:
+	init_db()
+	apply_saved_settings()
+
+
+func init_db() -> void:
+	db = SQLite.new()
+	db.path = db_path
+	db.open_db()
+
+	# Tworzymy tabelę (id = 1 gwarantuje, że zawsze mamy tylko jeden wiersz z ustawieniami)
+	var create_query: String = """
+	CREATE TABLE IF NOT EXISTS settings (
+		id INTEGER PRIMARY KEY CHECK (id = 1),
+		window_mode TEXT NOT NULL,
+		resolution TEXT NOT NULL
+	);
+	"""
+	db.query(create_query)
+
+	# Wstawiamy domyślne ustawienia przy pierwszym uruchomieniu gry
+	var default_query: String = """
+	INSERT OR IGNORE INTO settings (id, window_mode, resolution)
+	VALUES (1, 'Windowed', '1920x1080');
+	"""
+	db.query(default_query)
+	db.close_db()
+
+
+func save_settings(window_mode: String, resolution: String) -> void:
+	db.open_db()
+	var query: String = "UPDATE settings SET window_mode = ?, resolution = ? WHERE id = 1;"
+	db.query_with_bindings(query, [window_mode, resolution])
+	db.close_db()
+	print("[SQLite] Zapisano ustawienia: ", window_mode, " | ", resolution)
+	apply_video_settings(window_mode, resolution)
+
+
+func load_settings() -> Dictionary:
+	db.open_db()
+	db.query("SELECT window_mode, resolution FROM settings WHERE id = 1;")
+	var result: Array = db.query_result
+	db.close_db()
+
+	if result.size() > 0:
+		return result[0]
+	return {"window_mode": "Windowed", "resolution": "1920x1080"}
+
+
+func apply_saved_settings() -> void:
+	var data: Dictionary = load_settings()
+	apply_video_settings(data["window_mode"], data["resolution"])
+
+
+func apply_video_settings(window_mode: String, resolution: String) -> void:
+	# 1. Tryb okna
+	if window_mode == "Fullscreen":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+	# 2. Rozdzielczość (np. "1920x1080" -> [1920, 1080])
+	var parts: PackedStringArray = resolution.split("x")
+	if parts.size() == 2:
+		var size := Vector2i(int(parts[0]), int(parts[1]))
+		DisplayServer.window_set_size(size)
+./scene_handler.tscn
+[gd_scene format=3 uid="uid://5cxnjb22dan4"]
+
+[node name="SceneHandler" type="Node" unique_id=1163068159]
+./Towers/touret.tscn
+[gd_scene format=3 uid="uid://dytes7dfqjfhg"]
+
+[ext_resource type="Texture2D" uid="uid://b7jk8vy7k3ocp" path="res://textures/Działko.png" id="1_qrb8a"]
+[ext_resource type="Script" uid="uid://cyrn0aqkct6am" path="res://Towers/basic/turret.gd" id="1_yw3bp"]
+
+[node name="Turret" type="Node2D" unique_id=1270449557]
+script = ExtResource("1_yw3bp")
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1818285018]
+
+[node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D" unique_id=1140944711]
+texture = ExtResource("1_qrb8a")
+
+[node name="Lufa" type="Marker2D" parent="CharacterBody2D/Sprite2D" unique_id=1227459375]
+position = Vector2(33, 0)
+./Towers/basic/turret.gd
+extends "res://Towers/turrets.gd"
+./Towers/bullet/bullet.tscn
+[gd_scene format=3 uid="uid://g2p0xc4kc27d"]
+
+[ext_resource type="Texture2D" uid="uid://ccot3h6nlbixm" path="res://textures/Nabuj.png" id="1_fyrkc"]
+
+[node name="Bullet" type="Node2D" unique_id=670750505]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=148970048]
+texture = ExtResource("1_fyrkc")
+./Towers/turrets.gd
+extends Node2D
+
+const sight_range: float = 300.0
+var type: TowerFactory.towerType = TowerFactory.towerType.fister
+
+func _ready() -> void:
+	Globals.bullet_timer.connect(_shoot)
+	changeType(TowerFactory.towerType.walec) # temp
+	
+	
+func changeType(type: TowerFactory.towerType):
+	match type:
+		TowerFactory.towerType.grabber:
+			get_node("CharacterBody2D/Sprite2D").texture = load("res://textures/grabber.png")
+		TowerFactory.towerType.walec:
+			get_node("CharacterBody2D/Sprite2D").texture = load("res://textures/walec.png")
+	self.type = type
+			
+func _physics_process(_delta: float) -> void:
+	turn()
+	
+func turn():
+	var enemy_positiont: Vector2 = get_global_mouse_position()
+	var first_enemy: Variant = EnemyFactory.getFistEnemyInRange(self.global_position, sight_range)
+	if first_enemy:
+		enemy_positiont = first_enemy.global_position
+	look_at(enemy_positiont)
+	
+func _shoot():
+	var first_enemy = EnemyFactory.getFistEnemyInRange(self.global_position, sight_range)
+	if first_enemy:
+		first_enemy.damage(10, self.type)
+
+	
+./utils/globals.gd
+extends Node
+
+signal bullet_timer
+signal player_hp_changed(current_hp: float, max_hp: float)
+signal player_died
+
+var timer: Timer
+var menu_on: bool = true
+var minimal_enemy_speed: int = -20
+
+var player_hp: float = 500.0
+var max_player_hp: float = 500.0
+
+func _ready() -> void:
+	timer = Timer.new()
+	timer.wait_time = 1.0      
+	timer.one_shot = false     
+	timer.autostart = true     
+	timer.timeout.connect(_on_timer_timeout)
+	add_child(timer)
+
+func _on_timer_timeout() -> void:
+	bullet_timer.emit()
+
+func update_player_hp(current_hp: float, max_hp: float) -> void:
+	player_hp = current_hp
+	max_player_hp = max_hp
+	player_hp_changed.emit(player_hp, max_player_hp)
+	if player_hp <= 0.0:
+		player_died.emit()
+./utils/tower_factory.gd
+extends Node
+
+var touretNode: PackedScene = preload("res://Towers/touret.tscn")
+var towersNode: Node2D
+
+enum towerType {
+	grabber,
+	walec,
+	fister,
+}
+
+func _ready() -> void:
+	print("[INFO] TowerFactory loaded")
+
+
+func spawnTower(spawnPoint: Vector2) -> void:
+	if Globals.menu_on:
+		return
+	var touretInstance: Variant = touretNode.instantiate()
+	towersNode.add_child.call_deferred(touretInstance)
+	touretInstance.set_position(spawnPoint)
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+./utils/bullet_factory.gd
+extends Node
+
+var bulletNode: PackedScene = preload("res://Towers/bullet/bullet.tscn")
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	print("[INFO] BulletFactory loaded")
+
+
+func spawnBullet(spawnPoint: Vector2) -> void:
+	var bulletInstance: Variant = bulletNode.instantiate()
+	add_child(bulletInstance)
+	bulletInstance.set_position(spawnPoint)	
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+./utils/enemy_factory.gd
+extends Node2D
+
+var basicEnemy: PackedScene = preload("res://Enemies/basic_enemy.tscn")
+var enemies: Array[Variant]
+
+var enemyPath: Path2D # EnemyPath przy zaladowaniu poziomu musi sie tutaj wczytac
+
+func _ready() -> void:
+	print("[INFO] EnemyFactory loaded")
+
+
+func spawnBasicEnemy() -> void:
+	if !enemyPath: #no path? just return
+		return
+	var enemyInstance: Variant = basicEnemy.instantiate()
+	#							dur, har, plast
+	enemyInstance.setProperties(15, 100, 20)
+	enemies.push_back(enemyInstance)
+	enemyPath.add_child.call_deferred(enemyInstance)
+	
+func getFistEnemyInRange(origin: Vector2, range: float) -> Variant:
+	for enemy in enemies:
+		var distance = origin.distance_to(enemy.global_position)
+		if distance < 300:
+			return enemy
+	return null
+	
+func plsKill(victim: Variant) -> void:
+	for enemyIndex in range(enemies.size()):
+		if enemies.get(enemyIndex) == victim:
+			enemies.remove_at(enemyIndex)
+			victim.call_deferred("free")
+	
+func _input(event) -> void:
+	if Input.is_action_just_pressed("spawn_enemy"):
+		spawnBasicEnemy()
+	if Input.is_action_just_pressed("towered"):
+		TowerFactory.spawnTower(get_global_mouse_position())
+
+func reset() -> void:
+	for enemy in enemies:
+		if is_instance_valid(enemy):
+			enemy.free()
+	enemies.clear()
+	enemyPath = null
+./Baza/baza-wielki_piec.tscn
+[gd_scene format=3 uid="uid://dekh7gt6ddavp"]
+
+[ext_resource type="Script" uid="uid://hk8pvcnvu507" path="res://Baza/base.gd" id="1_2x6ro"]
+[ext_resource type="Texture2D" uid="uid://ddb5ty603ebvu" path="res://textures/baza.png" id="1_k7vqc"]
+[ext_resource type="PackedScene" uid="uid://drdioisghecyf" path="res://Baza/base_health_bar.tscn" id="2_hn488"]
+[ext_resource type="Script" uid="uid://fgcrw6ajuq8" path="res://Baza/collision_shape_2d.gd" id="4_27lgn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xrxaf"]
+size = Vector2(64, 128)
+
+[node name="Node2D" type="Node2D" unique_id=1877140190]
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=142082259]
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("1_2x6ro")
+
+[node name="Sprite2D" type="Sprite2D" parent="StaticBody2D" unique_id=547210662]
+position = Vector2(0, -5.722046e-06)
+scale = Vector2(0.044444446, 0.043956045)
+texture = ExtResource("1_k7vqc")
+
+[node name="HealthBar" parent="StaticBody2D" unique_id=1152430616 instance=ExtResource("2_hn488")]
+anchors_preset = 9
+anchor_right = 0.0
+offset_top = -72.0
+offset_bottom = -72.0
+grow_horizontal = 1
+size_flags_horizontal = 4
+size_flags_vertical = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=2084518014]
+visible = false
+shape = SubResource("RectangleShape2D_xrxaf")
+script = ExtResource("4_27lgn")
+./Baza/collision_shape_2d.gd
+extends CollisionShape2D
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	
+	pass
+./Baza/base_health_bar.tscn
+[gd_scene format=3 uid="uid://drdioisghecyf"]
+
+[ext_resource type="Texture2D" uid="uid://b1apmwus3a3of" path="res://textures/under_health_bar.png" id="1_sm1o7"]
+[ext_resource type="Texture2D" uid="uid://bbdw2tdaj8avr" path="res://textures/progres.png" id="2_8obt8"]
+[ext_resource type="Script" uid="uid://lhwxoy4qtkii" path="res://Baza/base_health_bar.gd" id="3_sm1o7"]
+
+[node name="Control" type="Control" unique_id=1152430616]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="tower_health_bar" type="TextureProgressBar" parent="." unique_id=370453724]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_right = 40.0
+offset_bottom = 15.0
+grow_horizontal = 2
+nine_patch_stretch = true
+texture_under = ExtResource("1_sm1o7")
+texture_progress = ExtResource("2_8obt8")
+script = ExtResource("3_sm1o7")
+./Baza/base.gd
+extends StaticBody2D
+
+signal healthChanged(current_hp: float, max_hp: float)
+
+var max_hp: float = 500.0
+var hp: float = 500.0:
+	set(new_value):
+		hp = clamp(new_value, 0.0, max_hp)
+		healthChanged.emit(hp, max_hp)
+		Globals.update_player_hp(hp, max_hp)
+
+@onready var health_bar: TextureProgressBar = $HealthBar/tower_health_bar
+
+func _ready() -> void:
+	healthChanged.connect(health_bar.set_health_bar)
+	health_bar.set_health_bar(hp, max_hp)
+	Globals.update_player_hp(hp, max_hp)
+
+func _process(_delta: float) -> void:
+	pass
+
+func take_damage(amount: float) -> void:
+	self.hp -= amount
+./Baza/base_health_bar.gd
+extends TextureProgressBar
+
+func set_health_bar(current_hp: float, max_hp: float) -> void:
+	max_value = max_hp
+	value = current_hp
+./lvl_singleplayer/lvl_1/towers.gd
+extends Node2D
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	TowerFactory.towersNode = self
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+./lvl_singleplayer/lvl_1/lvl_1.gd
+extends Node2D
+
+@onready var escape_menu: Control = $Camera2D/EscapeMenu
+@onready var hp_label: Label = $HUD/HpLabel
+var paused: bool = false
+
+func _ready() -> void:
+	_on_player_hp_changed(Globals.player_hp, Globals.max_player_hp)
+	Globals.player_hp_changed.connect(_on_player_hp_changed)
+	Globals.player_died.connect(_on_player_died)
+
+func _on_player_hp_changed(current_hp: float, max_hp: float) -> void:
+	if hp_label:
+		hp_label.text = "HP Pieca: %d / %d" % [int(current_hp), int(max_hp)]
+
+func _on_player_died() -> void:
+	if hp_label:
+		hp_label.text = "HP Pieca: 0 / %d - PIEC ZNISZCZONY!" % int(Globals.max_player_hp)
+	get_tree().paused = true
+./lvl_singleplayer/lvl_1/enemy_path.gd
+extends Path2D
+
+func _ready() -> void:
+	EnemyFactory.enemyPath = self
+	pass 
+./lvl_singleplayer/lvl_1/WaveManager.gd
+extends Node
+
+var waves_config: Dictionary = {
+	1: {"count": 5, "delay": 1.0},
+	2: {"count": 10, "delay": 0.8},
+	3: {"count": 15, "delay": 0.5}
+}
+
+var current_wave: int = 0
+var enemies_left_to_spawn: int = 0
+var spawn_timer: Timer
+
+func _ready() -> void:
+	spawn_timer = Timer.new()
+	spawn_timer.one_shot = false
+	spawn_timer.timeout.connect(_on_spawn_timer_timeout)
+	add_child(spawn_timer)
+	
+	await get_tree().create_timer(3.0).timeout
+	start_next_wave()
+
+func start_next_wave() -> void:
+	current_wave += 1
+	if not waves_config.has(current_wave):
+		print("[INFO] Koniec fal!")
+		return
+		
+	var wave_data = waves_config[current_wave]
+	enemies_left_to_spawn = wave_data["count"]
+	spawn_timer.wait_time = wave_data["delay"]
+	spawn_timer.start()
+
+func _on_spawn_timer_timeout() -> void:
+	if enemies_left_to_spawn > 0:
+		EnemyFactory.spawnBasicEnemy()
+		enemies_left_to_spawn -= 1
+	else:
+		spawn_timer.stop()
+		await get_tree().create_timer(10.0).timeout
+		start_next_wave()
+./lvl_singleplayer/lvl_1/lvl_1.tscn
+[gd_scene format=4 uid="uid://bkfvqtcagrxpd"]
+
+[ext_resource type="Texture2D" uid="uid://b71tfpglltbpq" path="res://textures/Tilesheet.jpg" id="1_5t8a8"]
+[ext_resource type="Script" uid="uid://b5i467qdde76" path="res://lvl_singleplayer/lvl_1/lvl_1.gd" id="1_t42ln"]
+[ext_resource type="Script" uid="uid://bm80rjs6ktygb" path="res://lvl_singleplayer/lvl_1/enemy_path.gd" id="2_5ohj2"]
+[ext_resource type="PackedScene" uid="uid://dytes7dfqjfhg" path="res://Towers/touret.tscn" id="3_5ohj2"]
+[ext_resource type="Script" uid="uid://b4k8e20lqdqey" path="res://lvl_singleplayer/lvl_1/towers.gd" id="4_n4or2"]
+[ext_resource type="PackedScene" uid="uid://cry5xiud2p3y3" path="res://Menu/escape_menu.tscn" id="6_n4or2"]
+[ext_resource type="PackedScene" uid="uid://dekh7gt6ddavp" path="res://Baza/baza-wielki_piec.tscn" id="7_jjx2u"]
+[ext_resource type="Script" uid="uid://cx2ginnfjbomw" path="res://lvl_singleplayer/lvl_1/WaveManager.gd" id="8_qr5tv"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_kp331"]
+texture = ExtResource("1_5t8a8")
+texture_region_size = Vector2i(64, 64)
+2:2/0 = 0
+2:2/0/terrain_set = 0
+2:2/0/terrain = 0
+2:2/0/terrains_peering_bit/right_side = 0
+2:2/0/terrains_peering_bit/bottom_side = 0
+2:3/0 = 0
+2:3/0/terrain_set = 0
+2:3/0/terrain = 0
+2:3/0/terrains_peering_bit/right_side = 0
+2:3/0/terrains_peering_bit/bottom_side = 0
+2:3/0/terrains_peering_bit/left_side = 0
+2:3/0/terrains_peering_bit/top_side = 0
+2:1/0 = 0
+0:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+1:2/0 = 0
+1:2/0/terrain_set = 0
+1:2/0/terrain = 0
+1:2/0/terrains_peering_bit/bottom_side = 0
+1:2/0/terrains_peering_bit/left_side = 0
+0:0/0 = 0
+1:0/0 = 0
+3:2/0 = 0
+3:3/0 = 0
+0:1/0 = 0
+0:1/0/terrain_set = 0
+0:1/0/terrain = 0
+0:1/0/terrains_peering_bit/bottom_side = 0
+0:1/0/terrains_peering_bit/top_side = 0
+2:0/0 = 0
+3:0/0 = 0
+3:1/0 = 0
+1:1/0 = 0
+1:1/0/terrain_set = 0
+1:1/0/terrain = 0
+1:1/0/terrains_peering_bit/right_side = 0
+1:1/0/terrains_peering_bit/left_side = 0
+
+[sub_resource type="TileSet" id="TileSet_n7xfy"]
+tile_size = Vector2i(64, 64)
+terrain_set_0/mode = 0
+terrain_set_0/terrain_0/name = "Road"
+terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
+terrain_set_0/terrain_1/name = "Ground"
+terrain_set_0/terrain_1/color = Color(0.5, 0.4375, 0.25, 1)
+sources/0 = SubResource("TileSetAtlasSource_kp331")
+
+[sub_resource type="Curve2D" id="Curve2D_5t8a8"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -13.404236, 345.6938, 0, 34.05503, 0, -34.05503, -13.404236, 33.693787, 0, 0, 0, 0, 18.595764, 1.6937866, -39.65312, 2.3325365, 39.65312, -2.3325365, 722.59576, 1.6937866, -8.397131, 21.925842, 8.397131, -21.925842, 754.59576, -30.306213, -34.521538, -2.7990437, 34.521538, 2.7990437, 786.59576, -62.306213, 0, 0, 0, 0, 818.59576, -94.30621, 0, 0, 0, 0, 818.59576, -166.30621, 0, 0, 0, 0, 818.59576, -190.30621)
+}
+point_count = 9
+
+[node name="lvl_1" type="Node2D" unique_id=1530932920]
+script = ExtResource("1_t42ln")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1464245634]
+tile_map_data = PackedByteArray("AAD/////AAAAAAAAAAD//wAAAAAAAAAAAAD//wEAAAAAAAAAAAD//wIAAAAAAAAAAAD//wMAAAAAAAAAAAD//wQAAAAAAAAAAAD//wUAAAAAAAAAAAD//wYAAAAAAAAAAAD//wcAAAAAAAAAAAD//wgAAAAAAAAAAAD//wkAAAAAAAAAAAD//woAAAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAABAP//AAAAAAAAAAABAAAAAAAAAAAAAAABAAEAAAAAAAAAAAABAAIAAAAAAAAAAAABAAMAAAAAAAAAAAABAAQAAAAAAAAAAAABAAUAAAAAAAAAAAABAAYAAAAAAAAAAAABAAcAAAAAAAAAAAABAAgAAAAAAAAAAAABAAkAAAAAAAAAAAABAAoAAAAAAAAAAAACAP//AAAAAAAAAAACAAAAAAAAAAAAAAACAAEAAAAAAAAAAAACAAIAAAAAAAAAAAACAAMAAAAAAAAAAAACAAQAAAAAAAAAAAACAAUAAAACAAIAAAACAAYAAAAAAAEAAAACAAcAAAAAAAEAAAACAAkAAAAAAAEAAAACAAoAAAAAAAEAAAADAP//AAAAAAAAAAADAAAAAAAAAAAAAAADAAEAAAAAAAAAAAADAAIAAAAAAAAAAAADAAMAAAAAAAAAAAADAAQAAAAAAAAAAAADAAUAAAABAAEAAAADAAYAAAAAAAAAAAADAAcAAAAAAAAAAAADAAgAAAAAAAAAAAADAAkAAAAAAAAAAAADAAoAAAAAAAAAAAAEAP//AAAAAAAAAAAEAAAAAAAAAAAAAAAEAAEAAAAAAAAAAAAEAAIAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAAABAAEAAAAEAAYAAAAAAAAAAAAEAAcAAAAAAAAAAAAEAAgAAAAAAAAAAAAEAAkAAAAAAAAAAAAEAAoAAAAAAAAAAAAFAP//AAAAAAAAAAAFAAAAAAAAAAAAAAAFAAEAAAAAAAAAAAAFAAIAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAQAAAAAAAAAAAAFAAUAAAABAAEAAAAFAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAFAAkAAAAAAAAAAAAFAAoAAAAAAAAAAAAGAP//AAAAAAAAAAAGAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAAQAAAAAAAAAAAAGAAUAAAABAAEAAAAGAAYAAAAAAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAGAAkAAAAAAAAAAAAGAAoAAAAAAAAAAAAHAP//AAAAAAAAAAAHAAAAAAAAAAAAAAAHAAEAAAAAAAAAAAAHAAIAAAAAAAAAAAAHAAMAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAABAAEAAAAHAAYAAAAAAAAAAAAHAAcAAAAAAAAAAAAHAAgAAAAAAAAAAAAHAAkAAAAAAAAAAAAHAAoAAAAAAAAAAAAIAP//AAAAAAAAAAAIAAAAAAAAAAAAAAAIAAEAAAAAAAAAAAAIAAIAAAAAAAAAAAAIAAMAAAAAAAAAAAAIAAQAAAAAAAAAAAAIAAUAAAABAAEAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAgAAAAAAAAAAAAIAAkAAAAAAAAAAAAIAAoAAAAAAAAAAAAJAP//AAAAAAAAAAAJAAAAAAAAAAAAAAAJAAEAAAAAAAAAAAAJAAIAAAAAAAAAAAAJAAMAAAAAAAAAAAAJAAQAAAAAAAAAAAAJAAUAAAABAAEAAAAJAAYAAAAAAAAAAAAJAAcAAAAAAAAAAAAJAAgAAAAAAAAAAAAJAAkAAAAAAAAAAAAJAAoAAAAAAAAAAAAKAP//AAAAAAAAAAAKAAAAAAAAAAAAAAAKAAEAAAAAAAAAAAAKAAIAAAAAAAAAAAAKAAMAAAAAAAAAAAAKAAQAAAAAAAAAAAAKAAUAAAABAAEAAAAKAAYAAAAAAAAAAAAKAAcAAAAAAAAAAAAKAAgAAAAAAAAAAAAKAAkAAAAAAAAAAAAKAAoAAAAAAAAAAAALAP//AAAAAAAAAAALAAAAAAAAAAAAAAALAAEAAAAAAAAAAAALAAIAAAAAAAAAAAALAAMAAAAAAAAAAAALAAQAAAAAAAAAAAALAAUAAAABAAEAAAALAAYAAAAAAAAAAAALAAcAAAAAAAAAAAALAAgAAAAAAAAAAAALAAkAAAAAAAAAAAALAAoAAAAAAAAAAAAMAP//AAAAAAAAAAAMAAAAAAAAAAAAAAAMAAEAAAAAAAAAAAAMAAIAAAAAAAAAAAAMAAMAAAAAAAAAAAAMAAQAAAAAAAAAAAAMAAUAAAABAAEAAAAMAAYAAAAAAAAAAAAMAAcAAAAAAAAAAAAMAAgAAAAAAAAAAAAMAAkAAAAAAAAAAAAMAAoAAAAAAAAAAAANAP//AAAAAAAAAAANAAAAAAAAAAAAAAANAAEAAAAAAAAAAAANAAIAAAAAAAAAAAANAAMAAAAAAAAAAAANAAQAAAAAAAAAAAANAAUAAAABAAEAAAANAAYAAAAAAAAAAAANAAcAAAAAAAAAAAANAAgAAAAAAAAAAAANAAkAAAAAAAAAAAANAAoAAAAAAAAAAAAOAP//AAAAAAAAAAAOAAAAAAAAAAAAAAAOAAEAAAAAAAAAAAAOAAIAAAAAAAAAAAAOAAMAAAAAAAAAAAAOAAQAAAABAAIAAGAOAAUAAAABAAIAAFAOAAYAAAAAAAAAAAAOAAcAAAAAAAAAAAAOAAgAAAAAAAAAAAAOAAkAAAAAAAAAAAAOAAoAAAAAAAAAAAAPAP//AAAAAAAAAAAPAAAAAAAAAAAAAAAPAAEAAAAAAAAAAAAPAAIAAAADAAMAAAAPAAMAAAAAAAEAAAAPAAQAAAABAAIAAFAPAAUAAAAAAAAAAAAPAAYAAAAAAAAAAAAPAAcAAAAAAAAAAAAPAAgAAAAAAAAAAAAPAAkAAAAAAAAAAAAPAAoAAAAAAAAAAAAQAP//AAAAAAAAAAAQAAAAAAAAAAAAAAAQAAEAAAAAAAAAAAAQAAIAAAAAAAAAAAAQAAMAAAAAAAAAAAAQAAQAAAAAAAAAAAAQAAUAAAAAAAAAAAAQAAYAAAAAAAAAAAAQAAcAAAAAAAAAAAAQAAgAAAAAAAAAAAAQAAkAAAAAAAAAAAAQAAoAAAAAAAAAAAARAP//AAAAAAAAAAARAAAAAAAAAAAAAAARAAEAAAAAAAAAAAARAAIAAAAAAAAAAAARAAMAAAAAAAAAAAARAAQAAAAAAAAAAAARAAUAAAAAAAAAAAARAAYAAAAAAAAAAAARAAcAAAAAAAAAAAARAAgAAAAAAAAAAAARAAkAAAAAAAAAAAARAAoAAAAAAAAAAAASAP//AAAAAAAAAAASAAAAAAAAAAAAAAASAAEAAAAAAAAAAAASAAIAAAAAAAAAAAASAAMAAAAAAAAAAAASAAQAAAAAAAAAAAASAAUAAAAAAAAAAAASAAYAAAAAAAAAAAASAAcAAAAAAAAAAAASAAgAAAAAAAAAAAASAAkAAAAAAAAAAAASAAoAAAAAAAAAAAACAAgAAAAAAAEAAAA=")
+tile_set = SubResource("TileSet_n7xfy")
+
+[node name="EnemyPath" type="Path2D" parent="." unique_id=1957931267]
+position = Vector2(173.40424, 350.3062)
+curve = SubResource("Curve2D_5t8a8")
+script = ExtResource("2_5ohj2")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="EnemyPath" unique_id=223634844]
+position = Vector2(-13.404236, 345.6938)
+rotation = -1.5707964
+
+[node name="Towers" type="Node2D" parent="." unique_id=2042575097]
+script = ExtResource("4_n4or2")
+
+[node name="Turret" parent="Towers" unique_id=1270449557 instance=ExtResource("3_5ohj2")]
+position = Vector2(415, 288)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2017954996]
+position = Vector2(576, 320)
+
+[node name="EscapeMenu" parent="Camera2D" unique_id=576044345 instance=ExtResource("6_n4or2")]
+visible = false
+offset_left = -120.0
+offset_top = -120.0
+offset_right = -120.0
+offset_bottom = -120.0
+scale = Vector2(1.6399989, 1.5199987)
+
+[node name="Node2D" parent="." unique_id=1877140190 instance=ExtResource("7_jjx2u")]
+position = Vector2(992, 128)
+
+[node name="WaveManager" type="Node" parent="." unique_id=1024893885]
+script = ExtResource("8_qr5tv")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2121432421]
+
+[node name="HpLabel" type="Label" parent="HUD" unique_id=350881742]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 60.0
+offset_bottom = 60.0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 28
+./addons/godot-sqlite/godot-sqlite.gd
+# ############################################################################ #
+# Copyright © 2019-2026 Piet Bronders & Jeroen De Geeter <piet.bronders@gmail.com>
+# Licensed under the MIT License.
+# See LICENSE in the project root for license information.
+# ############################################################################ #
+
+@tool
+extends EditorPlugin
+
+func _enter_tree():
+	pass
+
+func _exit_tree():
+	pass
+./addons/gdstyle/gdstyle_panel.gd
+@tool
+extends VBoxContainer
+## Bottom panel that displays gdstyle diagnostics.
+##
+## Supports two backends:
+##   1. GDExtension (native): if the GdStyle class is available, calls Rust
+##      directly with zero process overhead.
+##   2. CLI fallback: spawns the gdstyle binary with check --format json.
+##      Auto-downloads the binary from GitHub Releases if not found.
+
+const GITHUB_REPO := "atelico/gdstyle"
+const BIN_DIR := "res://addons/gdstyle/bin"
+const SETTINGS_PATH := "res://addons/gdstyle/settings.json"
+
+var editor_interface: EditorInterface
+var auto_lint_on_save: bool = true
+var auto_format_on_save: bool = false
+
+var _tree: Tree
+var _context_menu: PopupMenu
+var _status_label: Label
+var _mode_switch: OptionButton
+var _cli_row: HBoxContainer
+var _gdextension_available: bool = false
+var _auto_lint_check: CheckBox
+var _auto_format_check: CheckBox
+var _binary_path_edit: LineEdit
+var _download_button: Button
+var _diagnostics: Array[Dictionary] = []
+
+# Set while _load_settings() is populating the UI. Any toggle / text
+# handler that fires from the assignment must not write settings.json
+# back: on Windows the WRITE open from the toggle handler would collide
+# with the still-open READ handle from this load and Godot's atomic
+# save would leave an orphan settings.json#######.tmp behind every
+# project startup. See issue #6.
+var _loading_settings: bool = false
+
+# CLI binary path (used when GDExtension is not available).
+var _gdstyle_path: String = OS.get_environment("HOME").path_join(".local/bin/gdstyle")
+
+# Which backend is active.
+var _use_gdextension: bool = false
+var _native_linter: RefCounted = null
+
+# Config file whose unknown rule names we've already reported. Warning is
+# one-shot per config because _load_nearest_config() runs on every lint,
+# and repeating it on each save would bury the output log.
+var _rules_warned_for_config: String = ""
+
+
+func _ready() -> void:
+	_detect_backend()
+	_build_ui()
+	_load_settings()
+
+
+# --- Backend detection ---
+
+
+func _detect_backend() -> void:
+	# Try to instantiate the GDExtension class.
+	if ClassDB.class_exists(&"GdStyle"):
+		_native_linter = ClassDB.instantiate(&"GdStyle")
+		if _native_linter:
+			_gdextension_available = true
+			_use_gdextension = true
+			return
+	_gdextension_available = false
+	_use_gdextension = false
+
+
+# --- UI construction ---
+
+
+func _build_ui() -> void:
+	# --- Toolbar ---
+	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 6)
+	add_child(toolbar)
+
+	# Lint actions.
+	var lint_project_btn := Button.new()
+	lint_project_btn.text = "Lint Project"
+	lint_project_btn.tooltip_text = "Run gdstyle on all .gd files in the project"
+	lint_project_btn.pressed.connect(lint_project)
+	toolbar.add_child(lint_project_btn)
+
+	var lint_file_btn := Button.new()
+	lint_file_btn.text = "Lint File"
+	lint_file_btn.tooltip_text = "Run gdstyle on the currently open script"
+	lint_file_btn.pressed.connect(lint_current_file)
+	toolbar.add_child(lint_file_btn)
+
+	var fix_file_btn := Button.new()
+	fix_file_btn.text = "Fix File"
+	fix_file_btn.tooltip_text = "Apply all available fixes to the currently open script"
+	fix_file_btn.pressed.connect(fix_current_file)
+	toolbar.add_child(fix_file_btn)
+
+	toolbar.add_child(VSeparator.new())
+
+	# Format actions.
+	var fmt_project_btn := Button.new()
+	fmt_project_btn.text = "Format Project"
+	fmt_project_btn.tooltip_text = "Format all .gd files in the project"
+	fmt_project_btn.pressed.connect(format_project)
+	toolbar.add_child(fmt_project_btn)
+
+	var fmt_file_btn := Button.new()
+	fmt_file_btn.text = "Format File"
+	fmt_file_btn.tooltip_text = "Format the currently open script"
+	fmt_file_btn.pressed.connect(format_current_file)
+	toolbar.add_child(fmt_file_btn)
+
+	toolbar.add_child(VSeparator.new())
+
+	# On-save checkboxes.
+	_auto_lint_check = CheckBox.new()
+	_auto_lint_check.text = "Lint on Save"
+	_auto_lint_check.button_pressed = auto_lint_on_save
+	_auto_lint_check.toggled.connect(_on_auto_lint_toggled)
+	toolbar.add_child(_auto_lint_check)
+
+	_auto_format_check = CheckBox.new()
+	_auto_format_check.text = "Format on Save"
+	_auto_format_check.button_pressed = auto_format_on_save
+	_auto_format_check.toggled.connect(_on_auto_format_toggled)
+	toolbar.add_child(_auto_format_check)
+
+	toolbar.add_child(VSeparator.new())
+
+	# Mode switch.
+	_mode_switch = OptionButton.new()
+	_mode_switch.add_item("Native", 0)
+	_mode_switch.add_item("CLI", 1)
+	_mode_switch.tooltip_text = "Switch between native GDExtension and CLI backend"
+	if not _gdextension_available:
+		_mode_switch.set_item_disabled(0, true)
+		_mode_switch.set_item_text(0, "Native (not available)")
+	_mode_switch.selected = 0 if _use_gdextension else 1
+	_mode_switch.item_selected.connect(_on_mode_switched)
+	toolbar.add_child(_mode_switch)
+
+	# Spacer to push status to the right.
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toolbar.add_child(spacer)
+
+	_status_label = Label.new()
+	_status_label.text = "Ready"
+	_status_label.add_theme_color_override("font_color", _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6)))
+	toolbar.add_child(_status_label)
+
+	# --- CLI settings row (shown when CLI backend is selected) ---
+	_cli_row = HBoxContainer.new()
+	_cli_row.add_theme_constant_override("separation", 6)
+	_cli_row.visible = not _use_gdextension
+	add_child(_cli_row)
+
+	var path_label := Label.new()
+	path_label.text = "CLI Binary:"
+	_cli_row.add_child(path_label)
+
+	_binary_path_edit = LineEdit.new()
+	_binary_path_edit.text = _gdstyle_path
+	_binary_path_edit.tooltip_text = "Path to the gdstyle CLI binary"
+	_binary_path_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_binary_path_edit.text_submitted.connect(_on_binary_path_changed)
+	_cli_row.add_child(_binary_path_edit)
+
+	_download_button = Button.new()
+	_download_button.text = "Download"
+	_download_button.tooltip_text = "Download the gdstyle CLI binary from GitHub Releases"
+	_download_button.pressed.connect(_download_binary)
+	_cli_row.add_child(_download_button)
+
+	# --- Results tree ---
+	_tree = Tree.new()
+	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tree.columns = 4
+	_tree.set_column_title(0, "File")
+	_tree.set_column_title(1, "Line")
+	_tree.set_column_title(2, "Rule")
+	_tree.set_column_title(3, "Message")
+	_tree.set_column_titles_visible(true)
+	_tree.set_column_expand(0, false)
+	_tree.set_column_expand(1, false)
+	_tree.set_column_expand(2, false)
+	_tree.set_column_expand(3, true)
+	_tree.set_column_custom_minimum_width(0, 200)
+	_tree.set_column_custom_minimum_width(1, 80)
+	_tree.set_column_custom_minimum_width(2, 260)
+	_tree.set_column_custom_minimum_width(3, 300)
+	_tree.set_column_clip_content(0, true)
+	_tree.set_column_clip_content(2, true)
+	_tree.item_activated.connect(_on_item_activated)
+	_tree.allow_rmb_select = true
+	_tree.item_mouse_selected.connect(_on_item_rmb_selected)
+	add_child(_tree)
+
+	_context_menu = PopupMenu.new()
+	_context_menu.id_pressed.connect(_on_context_menu_id_pressed)
+	add_child(_context_menu)
+
+
+func _on_mode_switched(index: int) -> void:
+	if index == 0 and _gdextension_available:
+		_use_gdextension = true
+	else:
+		_use_gdextension = false
+	if _cli_row:
+		_cli_row.visible = not _use_gdextension
+
+
+# --- Editor buffer helpers ---
+
+
+## Get the CodeEdit for the currently open script (or null).
+func _get_code_edit() -> CodeEdit:
+	if not editor_interface:
+		return null
+	var script_editor := editor_interface.get_script_editor()
+	if not script_editor:
+		return null
+	var current_editor := script_editor.get_current_editor()
+	if not current_editor:
+		return null
+	return current_editor.get_base_editor()
+
+
+## Get the text currently shown in the editor for the open script.
+func _get_editor_text() -> String:
+	var code_edit := _get_code_edit()
+	if code_edit:
+		return code_edit.text
+	return ""
+
+
+## Collapse runs of 3+ blank lines down to 2.
+func _collapse_blank_lines(text: String) -> String:
+	var lines := text.split("\n")
+	var result: PackedStringArray = []
+	var consecutive_empty := 0
+	for line in lines:
+		if line.strip_edges().is_empty():
+			consecutive_empty += 1
+			if consecutive_empty <= 2:
+				result.append(line)
+		else:
+			consecutive_empty = 0
+			result.append(line)
+	return "\n".join(result)
+
+
+## Replace the editor text, preserving caret and scroll position.
+func _set_editor_text(new_text: String) -> void:
+	var code_edit := _get_code_edit()
+	if not code_edit:
+		return
+	var saved_line := code_edit.get_caret_line()
+	var saved_col := code_edit.get_caret_column()
+	var saved_scroll := code_edit.scroll_vertical
+	code_edit.text = new_text
+	code_edit.set_caret_line(saved_line)
+	code_edit.set_caret_column(saved_col)
+	code_edit.scroll_vertical = saved_scroll
+
+
+## Write source text to a temp file, run a callback, then clean up.
+## Returns the CLI stdout text.
+func _with_temp_file(source: String, file_name: String, args: Array) -> String:
+	var tmp_dir := OS.get_cache_dir()
+	var tmp_path := tmp_dir.path_join("gdstyle_tmp_" + file_name)
+	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+	if not file:
+		return ""
+	file.store_string(source)
+	file.close()
+
+	var full_args: Array = args.duplicate()
+	full_args.append(tmp_path)
+	var output: Array = []
+	OS.execute(_gdstyle_path, full_args, output, true)
+
+	# Read back (for fmt which modifies in place).
+	var result_text := ""
+	var result_file := FileAccess.open(tmp_path, FileAccess.READ)
+	if result_file:
+		result_text = result_file.get_as_text()
+		result_file.close()
+
+	DirAccess.remove_absolute(tmp_path)
+
+	# Also return stdout for JSON parsing.
+	var stdout_text := ""
+	for line in output:
+		stdout_text += str(line)
+	# Store stdout in a way the caller can access: pack both into a dict.
+	# Actually, just return stdout. Caller reads result_text from temp if needed.
+	return stdout_text
+
+
+# --- Public API ---
+
+
+func lint_project() -> void:
+	if _use_gdextension:
+		_lint_project_native()
+	else:
+		_run_gdstyle_cli([ProjectSettings.globalize_path("res://")])
+
+
+func lint_current_file() -> void:
+	var path := _get_current_gd_path()
+	if path.is_empty():
+		return
+
+	var source := _get_editor_text()
+	if source.is_empty():
+		return
+
+	_load_nearest_config(path)
+
+	_set_status("Linting...")
+	_diagnostics.clear()
+	_tree.clear()
+
+	if _use_gdextension:
+		var results: Array = _native_linter.lint_source(source, path.get_file())
+		for d in results:
+			_diagnostics.append(d)
+	else:
+		# Write buffer to temp file, lint it, parse JSON results.
+		var tmp_dir := OS.get_cache_dir()
+		var tmp_path := tmp_dir.path_join("gdstyle_tmp_" + path.get_file())
+		var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+		if not file:
+			_set_status("Failed to create temp file")
+			return
+		file.store_string(source)
+		file.close()
+
+		var output: Array = []
+		var exit_code := OS.execute(_gdstyle_path, ["check", "--format", "json", tmp_path], output, true)
+		DirAccess.remove_absolute(tmp_path)
+
+		if exit_code == -1:
+			_set_status("Binary not found. Click Download or set the path.")
+			return
+
+		var stdout_text := ""
+		for line in output:
+			stdout_text += str(line)
+
+		if not stdout_text.strip_edges().is_empty():
+			var json := JSON.new()
+			if json.parse(stdout_text) == OK and json.data is Array:
+				_diagnostics.assign(json.data)
+
+	# Patch file paths: diagnostics reference the temp file or bare filename,
+	# replace with the real res:// path so go-to-line and fix work.
+	for d: Dictionary in _diagnostics:
+		d["file"] = path
+
+	_populate_tree()
+	_update_status_counts()
+
+
+func fix_current_file() -> void:
+	var path := _get_current_gd_path()
+	if path.is_empty():
+		return
+
+	var source := _get_editor_text()
+	if source.is_empty():
+		return
+
+	_load_nearest_config(path)
+
+	var fixed_source := ""
+
+	if _use_gdextension:
+		fixed_source = _native_linter.fix_source_unsafe(source, path.get_file())
+	else:
+		# Write to temp, run --unsafe-fix, read back.
+		var tmp_dir := OS.get_cache_dir()
+		var tmp_path := tmp_dir.path_join("gdstyle_tmp_" + path.get_file())
+		var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+		if not file:
+			_set_status("Failed to create temp file")
+			return
+		file.store_string(source)
+		file.close()
+
+		OS.execute(_gdstyle_path, ["check", "--unsafe-fix", tmp_path], [], true)
+
+		var result_file := FileAccess.open(tmp_path, FileAccess.READ)
+		if result_file:
+			fixed_source = result_file.get_as_text()
+			result_file.close()
+		DirAccess.remove_absolute(tmp_path)
+
+	if not fixed_source.is_empty() and fixed_source != source:
+		_set_editor_text(fixed_source)
+		_set_status("Applied all fixes: %s" % path.get_file())
+	else:
+		_set_status("No fixes to apply: %s" % path.get_file())
+
+	lint_current_file()
+
+
+func format_project() -> void:
+	_set_status("Formatting...")
+	_load_nearest_config("res://")
+	var gd_files := _collect_project_gd_files()
+	var changed_count := 0
+	for file_path in gd_files:
+		if _format_single_file(file_path):
+			changed_count += 1
+	_set_status("Formatted %d file%s" % [changed_count, "s" if changed_count != 1 else ""])
+
+
+func format_current_file() -> void:
+	var path := _get_current_gd_path()
+	if path.is_empty():
+		return
+
+	var source := _get_editor_text()
+	if source.is_empty():
+		return
+
+	_load_nearest_config(path)
+
+	var formatted := ""
+
+	if _use_gdextension:
+		formatted = _native_linter.format_source(source)
+	else:
+		# Write to temp, run fmt, read back.
+		var tmp_dir := OS.get_cache_dir()
+		var tmp_path := tmp_dir.path_join("gdstyle_tmp_" + path.get_file())
+		var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+		if not file:
+			_set_status("Failed to create temp file")
+			return
+		file.store_string(source)
+		file.close()
+
+		OS.execute(_gdstyle_path, ["fmt", tmp_path], [], true)
+
+		var result_file := FileAccess.open(tmp_path, FileAccess.READ)
+		if result_file:
+			formatted = result_file.get_as_text()
+			result_file.close()
+		DirAccess.remove_absolute(tmp_path)
+
+	if not formatted.is_empty() and formatted != source:
+		_set_editor_text(formatted)
+		_set_status("Formatted: %s" % path.get_file())
+	else:
+		_set_status("No changes: %s" % path.get_file())
+
+
+## Format on save operates on disk (Godot already wrote the file).
+func format_file_on_disk(res_path: String) -> void:
+	if _use_gdextension:
+		_native_linter.format_res_file(res_path)
+	else:
+		var fs_path := ProjectSettings.globalize_path(res_path)
+		OS.execute(_gdstyle_path, ["fmt", fs_path], [], true)
+
+	# The formatter rewrote the file on disk, but if it is the script
+	# currently open in the editor the in-memory buffer is now stale.
+	# The next editor save would overwrite the formatted file, so re-sync
+	# the editor buffer from the formatted disk content.
+	if res_path == _open_script_path():
+		var formatted := FileAccess.get_file_as_string(res_path)
+		if not formatted.is_empty() and formatted != _get_editor_text():
+			_set_editor_text(formatted)
+
+
+## The resource path of the script currently open in the editor, or "" if
+## none. Unlike `_get_current_gd_path`, this is side-effect-free (no status
+## messages). Safe to call from the save hook.
+func _open_script_path() -> String:
+	if not editor_interface:
+		return ""
+	var script_editor := editor_interface.get_script_editor()
+	if not script_editor:
+		return ""
+	var current_script := script_editor.get_current_script()
+	if not current_script:
+		return ""
+	return current_script.resource_path
+
+
+func _get_current_gd_path() -> String:
+	if not editor_interface:
+		_set_status("No editor interface available")
+		return ""
+	var script_editor := editor_interface.get_script_editor()
+	if not script_editor:
+		_set_status("No script editor open")
+		return ""
+	var current_script := script_editor.get_current_script()
+	if not current_script:
+		_set_status("No script open")
+		return ""
+	var path := current_script.resource_path
+	if not path.ends_with(".gd"):
+		_set_status("Current file is not a GDScript file")
+		return ""
+	return path
+
+
+## Format a file on disk (for project-wide formatting).
+func _format_single_file(res_path: String) -> bool:
+	if _use_gdextension:
+		return _native_linter.format_res_file(res_path)
+	else:
+		var fs_path := ProjectSettings.globalize_path(res_path)
+		var output: Array = []
+		OS.execute(_gdstyle_path, ["fmt", fs_path], output, true)
+		return true
+
+
+# --- GDExtension backend ---
+
+
+func _lint_project_native() -> void:
+	_set_status("Linting...")
+	_diagnostics.clear()
+	_tree.clear()
+
+	_load_nearest_config("res://")
+	var gd_files := _collect_project_gd_files()
+	for file_path in gd_files:
+		var results: Array = _native_linter.lint_res_file(file_path)
+		for d in results:
+			_diagnostics.append(d)
+
+	_populate_tree()
+	_update_status_counts()
+
+
+## Collect the project's `.gd` files to lint or format. With the GDExtension
+## backend this delegates to the native collector, so the config's
+## `exclude`/`include` are honored exactly like the CLI. The CLI backend keeps
+## the local walk below (the `gdstyle` binary applies the config itself when it
+## runs over the project root).
+func _collect_project_gd_files() -> Array:
+	if _use_gdextension and _native_linter:
+		var out: Array = []
+		for res_path in _native_linter.collect_project_gd_files():
+			out.append(res_path)
+		return out
+	return _find_gd_files("res://")
+
+
+## Local fallback walk for the CLI backend. Honors only the built-in skips
+## (hidden dirs and `addons`); config-driven `exclude`/`include` is applied by
+## the CLI binary itself, and by `_collect_project_gd_files` on the native path.
+func _find_gd_files(dir_path: String) -> Array[String]:
+	var files: Array[String] = []
+	var dir := DirAccess.open(dir_path)
+	if not dir:
+		return files
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		var full_path := dir_path.path_join(file_name)
+		if dir.current_is_dir():
+			# Skip hidden dirs, .godot, and addons.
+			if not file_name.begins_with(".") and file_name != "addons":
+				files.append_array(_find_gd_files(full_path))
+		elif file_name.ends_with(".gd"):
+			files.append(full_path)
+		file_name = dir.get_next()
+	return files
+
+
+# --- CLI backend ---
+
+
+func _run_gdstyle_cli(args: Array) -> void:
+	_set_status("Linting...")
+	_diagnostics.clear()
+	_tree.clear()
+
+	var full_args: Array = ["check", "--format", "json"]
+	full_args.append_array(args)
+
+	var output: Array = []
+	var exit_code := OS.execute(_gdstyle_path, full_args, output, true)
+
+	if exit_code == -1:
+		_set_status("Binary not found. Click Download or set the path.")
+		push_error("gdstyle: Could not execute '%s'. Is it installed?" % _gdstyle_path)
+		return
+
+	var stdout_text: String = ""
+	for line in output:
+		stdout_text += str(line)
+
+	if stdout_text.strip_edges().is_empty():
+		_set_status("No issues found")
+		return
+
+	var json := JSON.new()
+	if json.parse(stdout_text) != OK:
+		_set_status("Failed to parse gdstyle output")
+		push_error("gdstyle: JSON parse error: %s" % json.get_error_message())
+		return
+
+	var parsed = json.data
+	if not parsed is Array:
+		_set_status("Unexpected gdstyle output format")
+		return
+
+	_diagnostics.assign(parsed)
+	_populate_tree()
+	_update_status_counts()
+
+
+# --- Auto-download ---
+
+
+func _download_binary() -> void:
+	_set_status("Downloading gdstyle...")
+	_download_button.disabled = true
+
+	# Determine platform.
+	var os_name := OS.get_name().to_lower()
+	var arch := Engine.get_architecture_name()
+	var artifact_name := ""
+	var binary_name := ""
+
+	if os_name == "linux":
+		artifact_name = "gdstyle-x86_64-unknown-linux-gnu.tar.gz"
+		binary_name = "gdstyle"
+	elif os_name == "macos":
+		if "arm" in arch or "aarch64" in arch:
+			artifact_name = "gdstyle-aarch64-apple-darwin.tar.gz"
+		else:
+			artifact_name = "gdstyle-x86_64-apple-darwin.tar.gz"
+		binary_name = "gdstyle"
+	elif os_name == "windows":
+		artifact_name = "gdstyle-x86_64-pc-windows-msvc.zip"
+		binary_name = "gdstyle.exe"
+	else:
+		_set_status("Unsupported platform: %s" % os_name)
+		_download_button.disabled = false
+		return
+
+	# Get the latest release download URL.
+	var url := "https://github.com/%s/releases/latest/download/%s" % [GITHUB_REPO, artifact_name]
+
+	# Download using HTTPRequest.
+	var http := HTTPRequest.new()
+	add_child(http)
+
+	var download_path := ProjectSettings.globalize_path(BIN_DIR).path_join(artifact_name)
+
+	# Ensure bin directory exists.
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BIN_DIR))
+
+	http.download_file = download_path
+	http.request_completed.connect(
+		func(result: int, response_code: int, _headers: PackedStringArray, _body: PackedByteArray):
+			http.queue_free()
+
+			if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
+				_set_status("Download failed (HTTP %d). Check releases." % response_code)
+				_download_button.disabled = false
+				push_error("gdstyle: Download failed from %s (result=%d, code=%d)" % [url, result, response_code])
+				return
+
+			# Extract the binary.
+			var bin_dir := ProjectSettings.globalize_path(BIN_DIR)
+			var extract_args: Array
+			if artifact_name.ends_with(".tar.gz"):
+				extract_args = ["tar", "xzf", download_path, "-C", bin_dir]
+			else:
+				extract_args = ["7z", "x", download_path, "-o" + bin_dir, "-y"]
+
+			# Use tar/7z to extract.
+			var extract_output: Array = []
+			OS.execute(extract_args[0], extract_args.slice(1), extract_output, true)
+
+			# Clean up the archive.
+			DirAccess.remove_absolute(download_path)
+
+			# Update the binary path.
+			var final_path := bin_dir.path_join(binary_name)
+			if os_name != "windows":
+				# Make executable.
+				OS.execute("chmod", ["+x", final_path], [], true)
+
+			_gdstyle_path = final_path
+			_binary_path_edit.text = _gdstyle_path
+			_save_settings()
+			_download_button.disabled = false
+			_set_status("Downloaded successfully")
+	)
+
+	var err := http.request(url)
+	if err != OK:
+		_set_status("Failed to start download")
+		_download_button.disabled = false
+		http.queue_free()
+
+
+# --- Shared UI logic ---
+
+
+## Returns an editor theme color by name, falling back to `fallback` when it is
+## unavailable. The editor theme is read through the injected `editor_interface`
+## rather than the global singleton. Guards for older Godot versions:
+## `get_editor_theme()` exists from 4.2, and some colors (e.g.
+## `font_placeholder_color` on the "Editor" type) only exist from 4.3, so
+## `has_color` gates the lookup and the original hard-coded color is used
+## otherwise.
+func _editor_color(color_name: String, fallback: Color) -> Color:
+	if not editor_interface or not editor_interface.has_method("get_editor_theme"):
+		return fallback
+	var theme: Theme = editor_interface.get_editor_theme()
+	if theme and theme.has_color(color_name, "Editor"):
+		return theme.get_color(color_name, "Editor")
+	return fallback
+
+
+func _populate_tree() -> void:
+	_tree.clear()
+	var root := _tree.create_item()
+
+	for diag: Dictionary in _diagnostics:
+		var item := _tree.create_item(root)
+
+		var file_path: String = diag.get("file", "")
+		var line_num: int = diag.get("line", 0)
+		# CLI backend uses nested "span" dict, GDExtension flattens it.
+		if diag.has("span") and diag["span"] is Dictionary:
+			line_num = diag["span"].get("line", 0)
+		var rule: String = diag.get("rule", "")
+		var message: String = diag.get("message", "")
+		var severity: String = diag.get("severity", "warn")
+
+		var file_name := file_path.get_file()
+		item.set_text(0, file_name)
+		item.set_tooltip_text(0, file_path)
+		item.set_text(1, str(line_num))
+		item.set_tooltip_text(1, str(line_num))
+		item.set_text(2, rule)
+		item.set_tooltip_text(2, rule)
+		item.set_text(3, message)
+		item.set_tooltip_text(3, message)
+
+		if severity == "error":
+			item.set_custom_color(3, _editor_color("error_color", Color(1.0, 0.4, 0.4)))
+		else:
+			item.set_custom_color(3, _editor_color("warning_color", Color(1.0, 0.85, 0.4)))
+
+		item.set_metadata(0, file_path)
+		item.set_metadata(1, line_num)
+		item.set_metadata(2, rule)
+		# GDExtension backend provides flat "has_fix", CLI provides nested "fix" dict.
+		var has_fix: bool = diag.get("has_fix", false) or diag.has("fix")
+		item.set_metadata(3, has_fix)
+
+
+func _update_status_counts() -> void:
+	var warning_count := 0
+	var error_count := 0
+	for diag: Dictionary in _diagnostics:
+		if diag.get("severity", "") == "error":
+			error_count += 1
+		else:
+			warning_count += 1
+
+	var parts: Array[String] = []
+	if error_count > 0:
+		parts.append("%d error%s" % [error_count, "s" if error_count != 1 else ""])
+	if warning_count > 0:
+		parts.append("%d warning%s" % [warning_count, "s" if warning_count != 1 else ""])
+	if parts.is_empty():
+		_set_status("No issues found")
+	else:
+		_set_status(", ".join(parts))
+
+
+func _on_item_rmb_selected(position: Vector2, mouse_button_index: int) -> void:
+	if mouse_button_index != MOUSE_BUTTON_RIGHT:
+		return
+	var selected := _tree.get_selected()
+	if not selected:
+		return
+
+	var has_fix: bool = selected.get_metadata(3)
+
+	_context_menu.clear()
+	_context_menu.add_item("Go to line", 0)
+	_context_menu.add_separator()
+	_context_menu.add_item("Fix", 1)
+	_context_menu.set_item_disabled(_context_menu.get_item_index(1), not has_fix)
+	if has_fix:
+		_context_menu.set_item_tooltip(_context_menu.get_item_index(1), "Apply auto-fix for this violation")
+	else:
+		_context_menu.set_item_tooltip(_context_menu.get_item_index(1), "No auto-fix available for this rule")
+
+	_context_menu.position = Vector2i(_tree.get_screen_position() + position)
+	_context_menu.reset_size()
+	_context_menu.popup()
+
+
+func _on_context_menu_id_pressed(id: int) -> void:
+	var selected := _tree.get_selected()
+	if not selected:
+		return
+	if id == 0:
+		_on_item_activated()
+	elif id == 1:
+		_fix_selected_item(selected)
+
+
+func _fix_selected_item(item: TreeItem) -> void:
+	var file_path: String = item.get_metadata(0)
+	var line_num: int = item.get_metadata(1)
+	var rule: String = item.get_metadata(2)
+
+	if file_path.is_empty():
+		return
+
+	var source := _get_editor_text()
+	if source.is_empty():
+		return
+
+	var res_path := file_path
+	if not res_path.begins_with("res://"):
+		var project_dir := ProjectSettings.globalize_path("res://")
+		if file_path.begins_with(project_dir):
+			res_path = "res://" + file_path.substr(project_dir.length())
+		else:
+			push_warning("gdstyle: Cannot resolve '%s' to a res:// path" % file_path)
+			return
+
+	_load_nearest_config(res_path)
+
+	var fixed := ""
+
+	if _use_gdextension:
+		# Native single-fix: lints in memory, applies the matching diagnostic's
+		# replacements, returns the patched source. No temp file, no CLI hop.
+		fixed = _native_linter.fix_one_in_source(source, res_path.get_file(), line_num, rule)
+	else:
+		# CLI fallback: write source to a temp file, lint with --select, parse
+		# the JSON, apply the replacements in memory.
+		var tmp_dir := OS.get_cache_dir()
+		var tmp_path := tmp_dir.path_join("gdstyle_tmp_" + res_path.get_file())
+		var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+		if not file:
+			_set_status("Fix failed: cannot create temp file")
+			return
+		file.store_string(source)
+		file.close()
+
+		var output: Array = []
+		OS.execute(_gdstyle_path, ["check", "--format", "json", "--select", rule, tmp_path], output, true)
+		DirAccess.remove_absolute(tmp_path)
+
+		var stdout_text := ""
+		for line in output:
+			stdout_text += str(line)
+
+		var json := JSON.new()
+		if json.parse(stdout_text) != OK or not json.data is Array:
+			_set_status("Fix failed: could not parse diagnostics")
+			return
+
+		var match_diag: Dictionary = {}
+		for d: Dictionary in json.data:
+			var d_line: int = d.get("line", 0)
+			if d.has("span") and d["span"] is Dictionary:
+				d_line = d["span"].get("line", 0)
+			if d_line == line_num and d.get("rule", "") == rule and d.has("fix"):
+				match_diag = d
+				break
+
+		if match_diag.is_empty():
+			_set_status("No fixable match at line %d" % line_num)
+			return
+
+		var fix_data: Dictionary = match_diag["fix"]
+		var replacements: Array = fix_data.get("replacements", [])
+		replacements.sort_custom(func(a, b): return a["offset"] > b["offset"])
+
+		fixed = source
+		for repl: Dictionary in replacements:
+			var offset: int = repl["offset"]
+			var length: int = repl["length"]
+			var new_text: String = repl["new_text"]
+			fixed = fixed.substr(0, offset) + new_text + fixed.substr(offset + length)
+
+	if fixed.is_empty() or fixed == source:
+		_set_status("No fixable match at line %d" % line_num)
+		return
+
+	_set_editor_text(fixed)
+	_set_status("Fixed: %s at line %d" % [rule, line_num])
+
+	lint_current_file()
+
+
+func _on_item_activated() -> void:
+	var selected := _tree.get_selected()
+	if not selected:
+		return
+
+	var file_path: String = selected.get_metadata(0)
+	var line_num: int = selected.get_metadata(1)
+
+	if file_path.is_empty():
+		return
+
+	# Convert filesystem path to res:// path if needed.
+	var res_path := file_path
+	if not res_path.begins_with("res://"):
+		var project_dir := ProjectSettings.globalize_path("res://")
+		if file_path.begins_with(project_dir):
+			res_path = "res://" + file_path.substr(project_dir.length())
+		else:
+			push_warning("gdstyle: Cannot resolve '%s' to a res:// path" % file_path)
+			return
+
+	var script := load(res_path)
+	if script:
+		editor_interface.edit_resource(script)
+		await get_tree().process_frame
+		var script_editor := editor_interface.get_script_editor()
+		if script_editor:
+			script_editor.goto_line(line_num - 1)
+
+
+# --- Settings ---
+
+
+func _on_auto_lint_toggled(pressed: bool) -> void:
+	auto_lint_on_save = pressed
+	_save_settings()
+
+
+func _on_auto_format_toggled(pressed: bool) -> void:
+	auto_format_on_save = pressed
+	_save_settings()
+
+
+func _on_binary_path_changed(new_path: String) -> void:
+	_gdstyle_path = new_path.strip_edges()
+	_save_settings()
+
+
+func _set_status(text: String) -> void:
+	if _status_label:
+		_status_label.text = text
+
+
+## Find the nearest `gdstyle.toml` / `.gdstyle.toml` by walking up from the
+## file's directory, and load it into the native linter. Falls back to
+## defaults when none is found. The CLI applies the same search itself; this
+## method just makes the GDExtension backend consistent with it so subfolder
+## overrides (e.g. inside a vendored addon) are respected.
+func _load_nearest_config(res_path: String) -> void:
+	if not _use_gdextension or _native_linter == null:
+		return
+	var dir := res_path.get_base_dir()
+	while not dir.is_empty():
+		for name in ["gdstyle.toml", ".gdstyle.toml"]:
+			var candidate := dir.path_join(name)
+			if FileAccess.file_exists(candidate):
+				_native_linter.load_config_res(candidate)
+				_warn_unknown_rules(candidate)
+				return
+		if dir == "res://":
+			break
+		var parent := dir.get_base_dir()
+		if parent == dir:
+			break
+		dir = parent
+	_native_linter.reset_config()
+	_rules_warned_for_config = ""
+
+
+## Report [rules] keys in [param config_path] that name no known rule.
+## A misspelled name parses fine and is then ignored, so without this the
+## config looks like it took effect when it silently did nothing.
+func _warn_unknown_rules(config_path: String) -> void:
+	if _rules_warned_for_config == config_path:
+		return
+	# An older GDExtension binary predates this method. Version skew must
+	# not break lint-on-save, which runs through here on every save.
+	if not _native_linter.has_method("unknown_rule_names"):
+		return
+	_rules_warned_for_config = config_path
+	var unknown: PackedStringArray = _native_linter.unknown_rule_names()
+	if unknown.is_empty():
+		return
+	push_warning(
+		"gdstyle: unknown rule %s in %s: %s" % [
+			"name" if unknown.size() == 1 else "names",
+			config_path,
+			", ".join(unknown),
+		]
+	)
+
+
+func _save_settings() -> void:
+	# Skip the write while we're populating the UI from disk. Without
+	# this guard the toggled handlers fired from _load_settings would
+	# call back into here and clash with the still-open READ handle.
+	if _loading_settings:
+		return
+	var settings := {
+		"binary_path": _gdstyle_path,
+		"auto_lint_on_save": auto_lint_on_save,
+		"auto_format_on_save": auto_format_on_save,
+	}
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning(
+			"gdstyle: could not open %s for write (err=%d)" % [
+				SETTINGS_PATH,
+				FileAccess.get_open_error(),
+			]
+		)
+		return
+	file.store_string(JSON.stringify(settings, "\t"))
+	file.close()
+
+
+func _load_settings() -> void:
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		return
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+	if file == null:
+		push_warning(
+			"gdstyle: could not open %s for read (err=%d)" % [
+				SETTINGS_PATH,
+				FileAccess.get_open_error(),
+			]
+		)
+		return
+	var text := file.get_as_text()
+	file.close()
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		return
+	# Guard the UI writes so any signal handlers that fire from these
+	# assignments don't try to rewrite settings.json before we return.
+	# `set_pressed_no_signal` on the checkboxes also avoids the toggled
+	# round-trip; the flag is belt-and-suspenders against future
+	# handlers added on `_binary_path_edit` or similar.
+	_loading_settings = true
+	_apply_loaded_settings(json.data)
+	_loading_settings = false
+
+
+func _apply_loaded_settings(data: Dictionary) -> void:
+	if data.has("binary_path"):
+		_gdstyle_path = data["binary_path"]
+		if _binary_path_edit:
+			_binary_path_edit.text = _gdstyle_path
+	if data.has("auto_lint_on_save"):
+		auto_lint_on_save = data["auto_lint_on_save"]
+		if _auto_lint_check:
+			_auto_lint_check.set_pressed_no_signal(auto_lint_on_save)
+	if data.has("auto_format_on_save"):
+		auto_format_on_save = data["auto_format_on_save"]
+		if _auto_format_check:
+			_auto_format_check.set_pressed_no_signal(auto_format_on_save)
+./addons/gdstyle/plugin.gd
+@tool
+extends EditorPlugin
+## Editor plugin that integrates gdstyle into the Godot editor.
+##
+## Adds a bottom panel with lint results. Runs gdstyle on save or on demand,
+## parses JSON output, and lets you click diagnostics to jump to the source.
+
+const PANEL_SCENE := preload("res://addons/gdstyle/gdstyle_panel.gd")
+
+var _panel: Control
+var _editor_interface: EditorInterface
+
+
+func _enter_tree() -> void:
+	_editor_interface = get_editor_interface()
+	_panel = PANEL_SCENE.new()
+	_panel.editor_interface = _editor_interface
+	add_control_to_bottom_panel(_panel, "gdstyle")
+
+	# Auto-lint on save.
+	resource_saved.connect(_on_resource_saved)
+
+
+func _exit_tree() -> void:
+	if resource_saved.is_connected(_on_resource_saved):
+		resource_saved.disconnect(_on_resource_saved)
+	if _panel:
+		remove_control_from_bottom_panel(_panel)
+		_panel.queue_free()
+		_panel = null
+
+
+func _on_resource_saved(resource: Resource) -> void:
+	if not _panel:
+		return
+	var path := resource.resource_path
+	if not path.ends_with(".gd"):
+		return
+	# Format on save: the file is already on disk, format it there.
+	if _panel.auto_format_on_save:
+		_panel.format_file_on_disk(path)
+	if _panel.auto_lint_on_save:
+		_panel.lint_project()

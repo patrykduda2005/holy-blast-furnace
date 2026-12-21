@@ -1,0 +1,316 @@
+diff --git a/Menu/escape_menu.gd b/Menu/escape_menu.gd
+--- a/Menu/escape_menu.gd
++++ b/Menu/escape_menu.gd
+@@ -18,6 +18,7 @@ func _on_resume_pressed() -> void:
+ 
+ func _on_exit_to_menu_pressed() -> void:
+ 	Globals.menu_on = true
++	Engine.time_scale = 1
+ 	EnemyFactory.reset()
+ 	get_tree().change_scene_to_file("res://Menu/Menu.tscn")
+ 
+diff --git a/PLAN_TESTOWANIA.md b/PLAN_TESTOWANIA.md
+new file mode 100644
+--- /dev/null
++++ b/PLAN_TESTOWANIA.md
+@@ -0,0 +1,36 @@
++# Plan Testowania – Gra Tower Defense (Godot 4)
++
++## 1. Cel i zakres testów
++Celem testowania jest weryfikacja poprawności działania kluczowych mechanik gry Tower Defense (walka, fale przeciwników, wytrzymałość Wielkiego Pieca), nawigacji w interfejsie użytkownika, trwałości zapisu ustawień w bazie SQLite oraz stabilności wydajnościowej przy dużej liczbie obiektów.
++
++## 2. Testowane historie użytkownika (User Stories)
++* **US-1:** Jako gracz chcę, aby wieżyczki zadawały obrażenia przeciwnikom zgodnie z ich odpornościami (`durability`, `hardness`, `plasticity`), a wrogowie docierający do Wielkiego Pieca zadawali mu obrażenia widoczne na HUD.
++* **US-2:** Jako gracz chcę, aby fale przeciwników pojawiały się na wyznaczonej ścieżce (`Path2D`), a ja mógł rozmieszczać wieżyczki obronne podczas rozgrywki.
++* **US-3:** Jako gracz chcę poruszać się po menu głównym, zapisywać ustawienia ekranu w bazie SQLite oraz pauzować/wznawiać rozgrywkę za pomocą `EscapeMenu`.
++
++## 3. Poziomy i narzędzia testowe
++Wszystkie testy automatyczne zostały zaimplementowane w języku GDScript z użyciem frameworka **GUT (Godot Unit Test)** dla Godot 4:
++
++| Poziom testów | Plik testowy | Zakres weryfikacji |
++| :--- | :--- | :--- |
++| **Testy jednostkowe** | `res://test/unit/test_enemy_and_base_unit.gd` | Wzory na obrażenia i spowolnienie (`basic_enemy.gd`), ograniczanie HP (`clamp`), sygnały zmiany HP, odczyt/zapis w `SqLiteManager`. |
++| **Testy komponentowe (integracyjne)** | `res://test/integration/test_combat_and_waves_integration.gd` | Współpraca `EnemyFactory` + `Path2D`, namierzanie i ostrzał wroga przez `Turret` na sygnał `Globals.bullet_timer`, kolizja wroga z bazą i aktualizacja `HUD/HpLabel`, blokada stawiania wież przy aktywnym menu. |
++| **Testy wydajnościowe** | `res://test/performance/test_wave_performance.gd` | Obciążenie symulacji: jednoczesny spawn 150 przeciwników i obsługa 20 wieżyczek przez 60 klatek (pomiar czasu spawnu < 500 ms oraz średniego czasu klatki < 33.3 ms). |
++| **Testy akceptacyjne UAT (UI)** | `res://test/uat/test_ui_user_flows_uat.gd` | Scenariusze użytkownika przez kontrolki UI: przełączanie widoków `Singleplayer` / `Settings`, wybór rozdzielczości w `MenuButton`, zapis przyciskiem `Save`, pauza i wznowienie przyciskiem `Resume`. |
++
++## 4. Środowisko i instrukcja uruchomienia
++1. Zainstalować dodatek **GUT** (AssetLib lub `res://addons/gut/`) i włączyć go w *Project -> Project Settings -> Plugins*.
++2. W panelu dolnym GUT ustawić katalog testów na `res://test` (z zaznaczonym *Include Subdirs*).
++3. Kliknąć **Run All** w panelu GUT (lub uruchomić z linii poleceń: `godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -ginclude_subdirs`).
++
++## 5. Kryteria zaliczenia (Exit Criteria)
++* 100% testów jednostkowych, integracyjnych oraz UAT zakończonych statusem `PASS`.
++* Brak wycieków węzłów (*orphan nodes*) po zakończeniu scenariuszy.
++* Spełnienie progów wydajnościowych (czas spawnu 150 obiektów < 500 ms, płynność >= 30 FPS pod obciążeniem).
+diff --git a/test/integration/test_combat_and_waves_integration.gd b/test/integration/test_combat_and_waves_integration.gd
+new file mode 100644
+--- /dev/null
++++ b/test/integration/test_combat_and_waves_integration.gd
+@@ -0,0 +1,79 @@
++extends GutTest
++
++var Lvl1Scene := preload("res://lvl_singleplayer/lvl_1/lvl_1.tscn")
++
++
++func before_each() -> void:
++	EnemyFactory.reset()
++	Globals.menu_on = false
++	Globals.player_hp = 500.0
++	Globals.max_player_hp = 500.0
++
++
++func after_each() -> void:
++	EnemyFactory.reset()
++	get_tree().paused = false
++	Engine.time_scale = 1
++
++
++func test_enemy_factory_spawns_enemy_on_level_path() -> void:
++	var lvl = add_child_autofree(Lvl1Scene.instantiate())
++	var enemy_path: Path2D = lvl.get_node("EnemyPath")
++
++	EnemyFactory.spawnBasicEnemy()
++	await get_tree().process_frame
++
++	assert_eq(EnemyFactory.enemies.size(), 1, "EnemyFactory powinno zarejestrować 1 wroga")
++	assert_true(EnemyFactory.enemies[0].get_parent() == enemy_path, "Wróg powinien być dzieckiem EnemyPath")
++
++
++func test_turret_detects_and_damages_enemy_on_bullet_timer() -> void:
++	var lvl = add_child_autofree(Lvl1Scene.instantiate())
++	var turret: Node2D = lvl.get_node("Towers/Turret")
++
++	EnemyFactory.spawnBasicEnemy()
++	await get_tree().process_frame
++
++	var enemy = EnemyFactory.enemies[0]
++	var initial_hp: float = enemy.hp
++
++	# Ustawiamy wroga bezpośrednio w zasięgu wieżyczki (sight_range = 300)
++	enemy.global_position = turret.global_position + Vector2(50, 0)
++
++	# Symulujemy impuls strzału z Globals
++	Globals.bullet_timer.emit()
++
++	assert_lt(enemy.hp, initial_hp, "Wieżyczka powinna trafić wroga w zasięgu po sygnale bullet_timer")
++
++
++func test_enemy_colliding_with_base_damages_base_and_updates_hud() -> void:
++	var lvl = add_child_autofree(Lvl1Scene.instantiate())
++	var base_body: StaticBody2D = lvl.get_node("Node2D/StaticBody2D")
++	var hp_label: Label = lvl.get_node("HUD/HpLabel")
++
++	EnemyFactory.spawnBasicEnemy()
++	await get_tree().process_frame
++
++	var enemy = EnemyFactory.enemies[0]
++	enemy.global_position = base_body.global_position
++
++	# Czekamy na wykrycie kolizji w _process / fizyce
++	await get_tree().physics_frame
++	await get_tree().process_frame
++
++	assert_eq(base_body.hp, 400.0, "Wielki Piec powinien otrzymać 100 obrażeń od wroga")
++	assert_eq(hp_label.text, "HP Pieca: 400 / 500", "HUD powinien wyświetlić zaktualizowane HP Pieca")
++
++
++func test_tower_factory_spawns_tower_only_when_menu_closed() -> void:
++	var lvl = add_child_autofree(Lvl1Scene.instantiate())
++	var towers_container: Node2D = lvl.get_node("Towers")
++	var initial_count: int = towers_container.get_child_count()
++
++	Globals.menu_on = true
++	TowerFactory.spawnTower(Vector2(200, 200))
++	await get_tree().process_frame
++	assert_eq(towers_container.get_child_count(), initial_count, "Nie można stawiać wieżyczek przy otwartym menu")
++
++	Globals.menu_on = false
++	TowerFactory.spawnTower(Vector2(250, 250))
++	await get_tree().process_frame
++	assert_eq(towers_container.get_child_count(), initial_count + 1, "Wieżyczka powinna zostać postawiona na mapie")
+diff --git a/test/performance/test_wave_performance.gd b/test/performance/test_wave_performance.gd
+new file mode 100644
+--- /dev/null
++++ b/test/performance/test_wave_performance.gd
+@@ -0,0 +1,41 @@
++extends GutTest
++
++var Lvl1Scene := preload("res://lvl_singleplayer/lvl_1/lvl_1.tscn")
++
++
++func before_each() -> void:
++	EnemyFactory.reset()
++	Globals.menu_on = false
++
++
++func after_each() -> void:
++	EnemyFactory.reset()
++
++
++func test_performance_spawn_and_process_150_enemies_with_20_towers() -> void:
++	var lvl = add_child_autofree(Lvl1Scene.instantiate())
++
++	# 1. Stawiamy 20 wieżyczek na mapie
++	for i in range(20):
++		TowerFactory.spawnTower(Vector2(200 + i * 25, 250))
++	await get_tree().process_frame
++
++	# 2. Mierzymy czas spawnowania 150 przeciwników
++	var spawn_start_usec: int = Time.get_ticks_usec()
++	for i in range(150):
++		EnemyFactory.spawnBasicEnemy()
++	await get_tree().process_frame
++	var spawn_duration_ms: float = (Time.get_ticks_usec() - spawn_start_usec) / 1000.0
++
++	assert_eq(EnemyFactory.enemies.size(), 150, "Powinno zostać utworzonych 150 przeciwników")
++	assert_lt(spawn_duration_ms, 500.0, "Spawnowanie 150 wrogów powinno zająć poniżej 500 ms (wynik: %.2f ms)" % spawn_duration_ms)
++
++	# 3. Mierzymy średni czas klatki symulacji (60 klatek z jednoczesnym strzelaniem wieżyczek)
++	var sim_start_usec: int = Time.get_ticks_usec()
++	for frame in range(60):
++		if frame % 10 == 0:
++			Globals.bullet_timer.emit()
++		await get_tree().process_frame
++	var sim_total_ms: float = (Time.get_ticks_usec() - sim_start_usec) / 1000.0
++	var avg_frame_ms: float = sim_total_ms / 60.0
++
++	gut.p("Czas spawnu 150 wrogów: %.2f ms | Średni czas klatki (150 wrogów + 20 wież): %.2f ms" % [spawn_duration_ms, avg_frame_ms])
++	assert_lt(avg_frame_ms, 33.3, "Średni czas klatki powinien mieścić się poniżej 33.3 ms (>= 30 FPS)")
+diff --git a/test/uat/test_ui_user_flows_uat.gd b/test/uat/test_ui_user_flows_uat.gd
+new file mode 100644
+--- /dev/null
++++ b/test/uat/test_ui_user_flows_uat.gd
+@@ -0,0 +1,65 @@
++extends GutTest
++
++var MainMenuScene := preload("res://Menu/Menu.tscn")
++var EscapeMenuScene := preload("res://Menu/escape_menu.tscn")
++
++
++func after_each() -> void:
++	Engine.time_scale = 1
++	Globals.menu_on = true
++	EnemyFactory.reset()
++
++
++func test_uat_menu_navigation_and_settings_flow() -> void:
++	var menu = add_child_autofree(MainMenuScene.instantiate())
++	await get_tree().process_frame
++
++	var singleplayer_btn: Button = menu.get_node("Main menu layout/VBoxContainer/Singleplayer")
++	var settings_btn: Button = menu.get_node("Main menu layout/VBoxContainer/Settings")
++	var single_layout: Control = menu.get_node("Singleplayer layout")
++	var settings_layout: Control = menu.get_node("Settings layout")
++	var save_btn: Button = menu.get_node("SaveSettingsButton")
++
++	# Krok 1: Gracz klika "Singleplayer" -> pojawia się siatka poziomów
++	singleplayer_btn.pressed.emit()
++	assert_true(single_layout.visible, "Panel wyboru poziomów powinien być widoczny po kliknięciu Singleplayer")
++	assert_false(settings_layout.visible, "Panel ustawień powinien być ukryty")
++
++	# Krok 2: Gracz klika "Settings" -> chowa się Singleplayer, pojawiają się ustawienia i przycisk Save
++	settings_btn.pressed.emit()
++	assert_false(single_layout.visible, "Panel Singleplayer powinien zniknąć po przejściu do Settings")
++	assert_true(settings_layout.visible, "Panel Settings powinien być widoczny")
++	assert_true(save_btn.visible, "Przycisk Save powinien być widoczny")
++
++	# Krok 3: Gracz zmienia rozdzielczość w MenuButton i klika "Save"
++	var res_btn: MenuButton = settings_layout.get_node("VBoxContainer/Resolution")
++	res_btn.get_popup().id_pressed.emit(0) # Wybór "1280x720"
++	assert_eq(res_btn.text, "Resolution: 1280x720")
++
++	save_btn.pressed.emit()
++	var saved_data: Dictionary = SqLiteManager.load_settings()
++	assert_eq(saved_data["resolution"], "1280x720", "Zmiana rozdzielczości w UI powinna zapisać się w bazie SQLite")
++
++
++func test_uat_escape_menu_pause_and_resume_flow() -> void:
++	var esc_menu = add_child_autofree(EscapeMenuScene.instantiate())
++	esc_menu.hide()
++	Globals.menu_on = false
++	Engine.time_scale = 1
++
++	var resume_btn: Button = esc_menu.get_node("MarginContainer/VBoxContainer/Resume")
++
++	# Gracz otwiera menu pauzy
++	esc_menu._escapeMenu()
++	assert_true(esc_menu.visible, "EscapeMenu powinno być widoczne po zapauzowaniu")
++	assert_true(Globals.menu_on, "Flaga Globals.menu_on powinna wynosić true")
++	assert_eq(Engine.time_scale, 0, "Czas gry powinien zostać zatrzymany (time_scale = 0)")
++
++	# Gracz klika przycisk "Resume" w UI
++	resume_btn.pressed.emit()
++	assert_false(esc_menu.visible, "EscapeMenu powinno zniknąć po kliknięciu Resume")
++	assert_false(Globals.menu_on, "Flaga Globals.menu_on powinna wrócić na false")
++	assert_eq(Engine.time_scale, 1, "Czas gry powinien zostać wznowiony (time_scale = 1)")
+diff --git a/test/unit/test_enemy_and_base_unit.gd b/test/unit/test_enemy_and_base_unit.gd
+new file mode 100644
+--- /dev/null
++++ b/test/unit/test_enemy_and_base_unit.gd
+@@ -0,0 +1,65 @@
++extends GutTest
++
++var BasicEnemyScene := preload("res://Enemies/basic_enemy.tscn")
++var BaseScene := preload("res://Baza/baza-wielki_piec.tscn")
++
++
++func test_enemy_fister_damage_calculation_with_hardness() -> void:
++	var enemy = add_child_autofree(BasicEnemyScene.instantiate())
++	enemy.setProperties(10.0, 10.0, 10.0) # durability, hardness, plasticity
++	enemy.hp = 100.0
++
++	# Wzór z basic_enemy.gd: hp -= 10 / (10 + hardness) * damage
++	# Dla hardness = 10 i damage = 20 -> 10 / 20 * 20 = 10 obrażeń
++	enemy.damage(20, TowerFactory.towerType.fister)
++
++	assert_almost_eq(enemy.hp, 90.0, 0.01, "Fister powinien zadać 10 obrażeń przy hardness=10")
++
++
++func test_enemy_walec_damage_and_slow_effect() -> void:
++	var enemy = add_child_autofree(BasicEnemyScene.instantiate())
++	enemy.setProperties(0.0, 0.0, 0.0)
++	enemy.run_speed = 50
++	enemy.hp = 100.0
++
++	# Dla plasticity = 0 i damage = 10:
++	# hp -= (10 / 10) * 10 = 10 -> hp = 90
++	# run_speed -= (5 / 5) * 20 = 20 -> run_speed = 30
++	enemy.damage(10, TowerFactory.towerType.walec)
++
++	assert_almost_eq(enemy.hp, 90.0, 0.01, "Walec powinien zadać pełne obrażenia przy plasticity=0")
++	assert_eq(enemy.run_speed, 30, "Walec powinien spowolnić przeciwnika z 50 do 30")
++
++
++func test_enemy_hp_clamps_to_zero_and_emits_signal() -> void:
++	var enemy = add_child_autofree(BasicEnemyScene.instantiate())
++	watch_signals(enemy)
++
++	enemy.hp = -50.0
++
++	assert_eq(enemy.hp, 0.0, "HP przeciwnika nie może spaść poniżej 0")
++	assert_signal_emitted_with_parameters(enemy, "healthChanged", [0.0, 100.0])
++
++
++func test_base_take_damage_updates_globals_and_clamps() -> void:
++	var base_root = add_child_autofree(BaseScene.instantiate())
++	var base_body: StaticBody2D = base_root.get_node("StaticBody2D")
++	base_body.hp = 500.0
++
++	base_body.take_damage(150.0)
++
++	assert_eq(base_body.hp, 350.0, "HP Wielkiego Pieca powinno wynieść 350")
++	assert_eq(Globals.player_hp, 350.0, "Globals.player_hp powinno zsynchronizować się z bazą")
++
++
++func test_sqlite_save_and_load_settings() -> void:
++	var original: Dictionary = SqLiteManager.load_settings()
++
++	SqLiteManager.save_settings("Windowed", "1280x720")
++	var loaded: Dictionary = SqLiteManager.load_settings()
++
++	assert_eq(loaded["window_mode"], "Windowed")
++	assert_eq(loaded["resolution"], "1280x720")
++
++	# Przywrócenie poprzednich ustawień
++	SqLiteManager.save_settings(original["window_mode"], original["resolution"])
