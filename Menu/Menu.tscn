@@ -121,96 +121,115 @@ text = "1"
 [node name="lvl_2" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1495004972]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "2"
 
 [node name="lvl_3" type="Button" parent="Singleplayer layout/GridContainer" unique_id=654914480]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "3"
 
 [node name="lvl_4" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1201139560]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "4"
 
 [node name="lvl_5" type="Button" parent="Singleplayer layout/GridContainer" unique_id=859435555]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "5"
 
 [node name="lvl_6" type="Button" parent="Singleplayer layout/GridContainer" unique_id=675608571]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "6"
 
 [node name="lvl_7" type="Button" parent="Singleplayer layout/GridContainer" unique_id=169589774]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "7"
 
 [node name="lvl_8" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1965233776]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "8"
 
 [node name="lvl_9" type="Button" parent="Singleplayer layout/GridContainer" unique_id=78161536]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "9"
 
 [node name="lvl_10" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1223790963]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "10"
 
 [node name="lvl_11" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1417095115]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "11"
 
 [node name="lvl_12" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1651097174]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "12"
 
 [node name="lvl_13" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1701519750]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "13"
 
 [node name="lvl_14" type="Button" parent="Singleplayer layout/GridContainer" unique_id=765246823]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "14"
 
 [node name="lvl_15" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1042040640]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "15"
 
 [node name="lvl_16" type="Button" parent="Singleplayer layout/GridContainer" unique_id=2004558303]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "16"
 
 [node name="lvl_17" type="Button" parent="Singleplayer layout/GridContainer" unique_id=1507000631]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "17"
 
 [node name="lvl_18" type="Button" parent="Singleplayer layout/GridContainer" unique_id=646774546]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "18"
 
 [node name="lvl_19" type="Button" parent="Singleplayer layout/GridContainer" unique_id=626272796]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "19"
 
 [node name="lvl_20" type="Button" parent="Singleplayer layout/GridContainer" unique_id=78905736]
 custom_minimum_size = Vector2(65, 65)
 layout_mode = 2
+disabled = true
 text = "20"
 
 [node name="Settings layout" type="ScrollContainer" parent="." unique_id=1854653221]
@@ -252,6 +271,15 @@ popup/item_0/id = 0
 popup/item_1/text = "800x600p"
 popup/item_1/id = 1
 
+[node name="SaveSettingsButton" type="Button" parent="." unique_id=925464891]
+visible = false
+layout_mode = 0
+offset_left = 408.0
+offset_top = 560.0
+offset_right = 468.0
+offset_bottom = 603.0
+text = "Save"
+
 [node name="Map Creator Label" type="Label" parent="." unique_id=460901702]
 visible = false
 layout_mode = 0
@@ -265,6 +293,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Map Creator Layout" type="ScrollContainer" parent="." unique_id=149675255]
+visible = false
 layout_mode = 0
 offset_left = 384.0
 offset_top = 120.0
@@ -281,12 +310,3 @@ size_flags_vertical = 3
 [node name="New map" type="Button" parent="Map Creator Layout/VBoxContainer" unique_id=799626542]
 layout_mode = 2
 text = "NEW MAP"
-
-[node name="SaveSettingsButton" type="Button" parent="." unique_id=925464891]
-visible = false
-layout_mode = 0
-offset_left = 408.0
-offset_top = 560.0
-offset_right = 468.0
-offset_bottom = 603.0
-text = "Save"
