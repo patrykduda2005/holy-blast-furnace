@@ -1,6 +1,5 @@
 # Obsługa błędów i odtwarzanie po awarii – Holy Blast Furnaces!
 
-Dotyczy zadań „Osoby 1” (Error Handling & Error Recovery). Silnik: Godot 4.7.2, baza: SQLite (`godot-sqlite`).
 
 ## 1. Powiązanie z konstytucją
 
