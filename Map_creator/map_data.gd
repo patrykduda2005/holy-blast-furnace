@@ -15,7 +15,11 @@ enum TileType {
 	OBSTACLE = 10   # Przeszkody / dekoracje
 }
 
-var map_name: String = "Untitled Map"
+const MIN_SIZE: int = 3
+const MAX_SIZE: int = 100
+const DEFAULT_NAME: String = "Untitled Map"
+
+var map_name: String = DEFAULT_NAME
 var size: Vector2i = Vector2i(16, 10)
 var grid: Dictionary[Vector2i, TileType] = {}
 
@@ -121,19 +125,33 @@ func _reconstruct_path(came_from: Dictionary[Vector2i, Vector2i], start: Vector2
 	return path
 
 
+## Walidacja przed zapisem. Zwraca {"error": Error, "message": String}.
+func validate_for_save(save_name: String) -> Dictionary:
+	if save_name.strip_edges().is_empty():
+		return {"error": ERR_INVALID_PARAMETER, "message": "Map name cannot be empty."}
+	if size.x < MIN_SIZE or size.y < MIN_SIZE or size.x > MAX_SIZE or size.y > MAX_SIZE:
+		return {"error": ERR_INVALID_DATA, "message": "Map size %dx%d is out of range." % [size.x, size.y]}
+	for y in range(size.y):
+		for x in range(size.x):
+			if not grid.has(Vector2i(x, y)):
+				return {"error": ERR_INVALID_DATA, "message": "Map grid is incomplete."}
+	return {"error": OK, "message": ""}
+
+
 ## Serializacja do JSON (gotowe do wrzucenia do SQLite)
 func to_json_string() -> String:
 	var flat_tiles: Array[int] = []
 	for y in range(size.y):
 		for x in range(size.x):
-			flat_tiles.append(grid[Vector2i(x, y)])
+			flat_tiles.append(grid.get(Vector2i(x, y), TileType.EMPTY))
 
 	var path_serialized: Array = []
 	for p in computed_path:
 		path_serialized.append([p.x, p.y])
 
+	var saved_name: String = map_name.strip_edges()
 	var payload := {
-		"name": map_name,
+		"name": saved_name if not saved_name.is_empty() else DEFAULT_NAME,
 		"width": size.x,
 		"height": size.y,
 		"spawn": [spawn_pos.x, spawn_pos.y],
@@ -144,29 +162,100 @@ func to_json_string() -> String:
 	return JSON.stringify(payload)
 
 
+## Zwraca null, gdy danych nie da się bezpiecznie odtworzyć. Przyczynę podaje parse_json().
 static func from_json_string(json_str: String) -> MapData:
-	var parsed = JSON.parse_string(json_str)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return null
+	return parse_json(json_str)["data"]
 
-	var data := MapData.new()
-	data.map_name = parsed.get("name", "Untitled")
-	data.init_empty(int(parsed["width"]), int(parsed["height"]))
 
+## Zwraca {"error": Error, "message": String, "data": MapData | null, "warnings": PackedStringArray}.
+## Brak width/height/tiles to błąd; pozostałe braki są naprawiane i opisane w "warnings".
+static func parse_json(json_str: String) -> Dictionary:
+	var json := JSON.new()
+	if json.parse(json_str) != OK:
+		return _parse_failure(ERR_PARSE_ERROR, "Invalid JSON (line %d: %s)." % [json.get_error_line(), json.get_error_message()])
+	if typeof(json.data) != TYPE_DICTIONARY:
+		return _parse_failure(ERR_INVALID_DATA, "Map data is not a JSON object.")
+	var parsed: Dictionary = json.data
+
+	var missing := PackedStringArray()
+	for key: String in ["width", "height", "tiles"]:
+		if not parsed.has(key):
+			missing.append(key)
+	if not missing.is_empty():
+		return _parse_failure(ERR_INVALID_DATA, "Missing keys: %s." % ", ".join(missing))
+
+	for key: String in ["width", "height"]:
+		var value: Variant = parsed[key]
+		if not _is_integer(value) or value < MIN_SIZE or value > MAX_SIZE:
+			return _parse_failure(ERR_INVALID_DATA, "Invalid map %s: %s." % [key, str(value)])
+	var width: int = int(parsed["width"])
+	var height: int = int(parsed["height"])
+
+	if not parsed["tiles"] is Array or parsed["tiles"].size() != width * height:
+		return _parse_failure(ERR_INVALID_DATA, "Tile list does not match the %dx%d map size." % [width, height])
 	var flat_tiles: Array = parsed["tiles"]
-	for y in range(data.size.y):
-		for x in range(data.size.x):
-			var idx := y * data.size.x + x
-			data.grid[Vector2i(x, y)] = int(flat_tiles[idx]) as TileType
 
-	data.spawn_pos = Vector2i(int(parsed["spawn"][0]), int(parsed["spawn"][1]))
-	data.base_pos = Vector2i(int(parsed["base"][0]), int(parsed["base"][1]))
+	var warnings := PackedStringArray()
+	var data := MapData.new()
+	data.init_empty(width, height)
+
+	var stored_name: Variant = parsed.get("name")
+	if stored_name is String and not stored_name.strip_edges().is_empty():
+		data.map_name = stored_name
+	else:
+		warnings.append("missing map name")
+
+	var bad_tiles: int = 0
+	for y in range(height):
+		for x in range(width):
+			var tile: Variant = flat_tiles[y * width + x]
+			if _is_integer(tile) and int(tile) in TileType.values():
+				data.grid[Vector2i(x, y)] = int(tile) as TileType
+			else:
+				bad_tiles += 1
+	if bad_tiles > 0:
+		warnings.append("%d invalid tiles replaced with empty ones" % bad_tiles)
+
+	data.spawn_pos = _read_marker(parsed, "spawn", data, TileType.SPAWN, warnings)
+	data.base_pos = _read_marker(parsed, "base", data, TileType.BASE, warnings)
 	data.validate()
-	return data
-	
-	
+	return {"error": OK, "message": "", "data": data, "warnings": warnings}
+
+
+static func _parse_failure(error: Error, message: String) -> Dictionary:
+	return {"error": error, "message": message, "data": null, "warnings": PackedStringArray()}
+
+
+static func _is_integer(value: Variant) -> bool:
+	if value is int:
+		return true
+	return value is float and is_finite(value) and value == floorf(value)
+
+
+## Kafelki są źródłem prawdy: brakującą lub sprzeczną pozycję odtwarzamy z siatki.
+static func _read_marker(parsed: Dictionary, key: String, data: MapData, type: TileType, warnings: PackedStringArray) -> Vector2i:
+	var none := Vector2i(-1, -1)
+	var stored: Vector2i = none
+	var raw: Variant = parsed.get(key)
+	var well_formed: bool = raw is Array and raw.size() == 2 and _is_integer(raw[0]) and _is_integer(raw[1])
+	if well_formed:
+		stored = Vector2i(int(raw[0]), int(raw[1]))
+		if data.is_inside(stored) and data.grid[stored] == type:
+			return stored
+
+	var found: Vector2i = none
+	for pos: Vector2i in data.grid:
+		if data.grid[pos] == type:
+			found = pos
+			break
+
+	if not well_formed or stored != found:
+		warnings.append("'%s' position restored from tiles" % key)
+	return found
+
+
 func resize(new_width: int, new_height: int) -> void:
-	size = Vector2i(clampi(new_width, 3, 100), clampi(new_height, 3, 100))
+	size = Vector2i(clampi(new_width, MIN_SIZE, MAX_SIZE), clampi(new_height, MIN_SIZE, MAX_SIZE))
 	var to_remove: Array[Vector2i] = []
 	for pos: Vector2i in grid:
 		if pos.x >= size.x or pos.y >= size.y:

@@ -1,5 +1,8 @@
 extends Node2D
 
+const SafeSceneLoader = preload("res://utils/safe_scene_loader.gd")
+const ErrorDialog = preload("res://utils/error_dialog.gd")
+
 const TILE_ATLAS_COORDS: Dictionary[MapData.TileType, Vector2i] = {
 	MapData.TileType.BUILDABLE: Vector2i(1, 0),
 	MapData.TileType.EMPTY: Vector2i(0, 0),
@@ -95,7 +98,7 @@ func load_existing_map(map_name: String) -> void:
 	var loaded_data: MapData = SqLiteManager.load_map(map_name)
 	
 	if loaded_data == null:
-		GameLogger.error("MapCreator", "Map not found in database: " + map_name)
+		GameLogger.warn("MapCreator", "Could not load map, starting an empty one: " + map_name)
 		resize_map(initial_width, initial_height)
 		return
 	
@@ -221,12 +224,17 @@ func _on_save_pressed(map_name: String) -> void:
 		GameLogger.warn("MapCreator", "Incomplete map — cannot save: " + str(status))
 		return
 
-	var final_name: String = map_name if not map_name.is_empty() else "Nowa_mapa"
+	var final_name: String = map_name.strip_edges()
+	if final_name.is_empty():
+		final_name = SqLiteManager.unique_map_name("Nowa_mapa")
+		ui.project_name_input.text = final_name
+		GameLogger.warn("MapCreator", "Empty map name, using: " + final_name)
+		ErrorDialog.show("The map name was empty, so the map is saved as \"%s\"." % final_name, "Map name")
 	map_data.map_name = final_name
 	if SqLiteManager.save_map(final_name, map_data):
 		GameLogger.info("MapCreator", "Map saved to SQLite: " + final_name)
 	else:
-		push_error("Błąd zapisu mapy do SQLite.")
+		push_error("Błąd zapisu mapy do SQLite: " + error_string(SqLiteManager.last_error))
 
 
 func _on_test_pressed(map_name: String) -> void:
@@ -237,11 +245,12 @@ func _on_test_pressed(map_name: String) -> void:
 	
 	var final_name: String = map_name if not map_name.is_empty() else "_temp_test"
 	map_data.map_name = final_name
-	SqLiteManager.save_map(final_name, map_data)
+	if not SqLiteManager.save_map(final_name, map_data):
+		return # zostajemy w edytorze, żeby nie stracić niezapisanej pracy
 	GameLogger.info("MapCreator", "Testing map: " + final_name)
 	
 	Globals.current_custom_map_name = final_name
-	get_tree().change_scene_to_file("res://lvl_singleplayer/lvl_1/lvl_1.tscn")
+	SafeSceneLoader.change_scene(get_tree(), "res://lvl_singleplayer/lvl_1/lvl_1.tscn")
 
 func _apply_snapshot(snap: Dictionary) -> void:
 	map_data.grid = snap["grid"].duplicate()

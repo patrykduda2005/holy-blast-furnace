@@ -1,5 +1,7 @@
 extends Control
 
+const SafeSceneLoader = preload("res://utils/safe_scene_loader.gd")
+
 @onready var quit: Button = $MarginContainer/VBoxContainer/Quit
 @onready var exit_to_menu: Button = $MarginContainer/VBoxContainer/ExitToMenu
 @onready var resume: Button = $MarginContainer/VBoxContainer/Resume
@@ -23,7 +25,7 @@ func _on_resume_pressed() -> void:
 func _on_exit_to_menu_pressed() -> void:
 	Globals.menu_on = true
 	EnemyFactory.reset()
-	get_tree().change_scene_to_file("res://Menu/Menu.tscn")
+	SafeSceneLoader.change_scene(get_tree(), SafeSceneLoader.MENU_PATH)
 	Engine.time_scale = 1
 
 func _on_quit_pressed() -> void:

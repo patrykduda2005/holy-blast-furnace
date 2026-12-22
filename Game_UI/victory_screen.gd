@@ -1,5 +1,7 @@
 extends Control
 
+const SafeSceneLoader = preload("res://utils/safe_scene_loader.gd")
+
 @export var next_level_override: String = ""
 
 @onready var summary_label: Label = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SummaryLabel
@@ -55,7 +57,7 @@ func _on_next_level_pressed() -> void:
 		Globals.player_hp = Globals.max_player_hp
 		Globals.current_custom_map_name = ""
 		Globals.menu_on = false
-		get_tree().change_scene_to_file(next_path)
+		SafeSceneLoader.change_scene(get_tree(), next_path)
 	else:
 		summary_label.text = "Next level is not available yet!"
 		GameLogger.warn("VictoryScreen", "Next level scene does not exist yet: " + next_path)
@@ -67,7 +69,7 @@ func _on_retry_pressed() -> void:
 	EnemyFactory.reset()
 	Globals.player_hp = Globals.max_player_hp
 	Globals.menu_on = false
-	get_tree().reload_current_scene()
+	SafeSceneLoader.change_scene(get_tree(), get_tree().current_scene.scene_file_path)
 
 
 func _on_exit_menu_pressed() -> void:
@@ -76,4 +78,4 @@ func _on_exit_menu_pressed() -> void:
 	EnemyFactory.reset()
 	Globals.player_hp = Globals.max_player_hp
 	Globals.menu_on = true
-	get_tree().change_scene_to_file("res://Menu/Menu.tscn")
+	SafeSceneLoader.change_scene(get_tree(), SafeSceneLoader.MENU_PATH)

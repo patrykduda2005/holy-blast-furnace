@@ -19,7 +19,10 @@ func _on_login_pressed() -> void:
 		GameLogger.error("LoginPage", "Password input failed")
 		return
 	
-	if !SqLiteManager.does_user_exist(username):
+	var user_exists: bool = SqLiteManager.does_user_exist(username)
+	if SqLiteManager.last_error != OK:
+		return # błąd bazy, komunikat już pokazany
+	if !user_exists:
 		SqLiteManager.create_new_user(username, password)
 		return
 	
@@ -28,7 +31,7 @@ func _on_login_pressed() -> void:
 		login_page.visible = !login_page.visible
 		SqLiteManager.map_names = SqLiteManager.get_all_map_names()
 		
-	else:
+	elif SqLiteManager.last_error == OK:
 		GameLogger.error("LoginPage", "Bad, very bad password")
 	
 	

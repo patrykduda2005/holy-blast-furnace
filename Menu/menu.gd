@@ -1,5 +1,7 @@
 extends Control
 
+const SafeSceneLoader = preload("res://utils/safe_scene_loader.gd")
+
 var single_menu: Control
 var singleplayer_btn: Button
 var single_label: Label
@@ -66,13 +68,8 @@ func _on_singleplayer_pressed() -> void:
 #Wybór poziomu singleplayer
 func _on_level_button_pressed(level_name: String) -> void:
 	var scene_path: String = "res://lvl_singleplayer/%s/%s.tscn" % [level_name, level_name]
-	if ResourceLoader.exists(scene_path):
+	if SafeSceneLoader.change_scene(get_tree(), scene_path) == OK:
 		Globals.menu_on = false
-		get_tree().change_scene_to_file(scene_path)
-		
-	else:
-		GameLogger.error("Menu", "Scene doesn't exist yet")
-		# print("Scena jeszcze nie istnieje: ", scene_path)
 
 #Kreator mapy
 func _on_map_creator_pressed() -> void:
@@ -94,18 +91,13 @@ func _on_map_creator_pressed() -> void:
 
 func _on_new_map_pressed() -> void:
 	Globals.current_custom_map_name = ""
-	var map_creator: String = "res://Map_creator/map_creator.tscn"
-	if ResourceLoader.exists(map_creator):
-		get_tree().change_scene_to_file(map_creator)
+	if SafeSceneLoader.change_scene(get_tree(), "res://Map_creator/map_creator.tscn") == OK:
 		Globals.menu_on = false
-	else:
-		GameLogger.error("Menu", "Couldn't open new map")
-		# print("Błąd :O")
 
 func _on_saved_map_pressed(map_name: String) -> void:
 	Globals.current_custom_map_name = map_name
-	Globals.menu_on = false
-	get_tree().change_scene_to_file("res://Map_creator/map_creator.tscn")
+	if SafeSceneLoader.change_scene(get_tree(), "res://Map_creator/map_creator.tscn") == OK:
+		Globals.menu_on = false
 
 func _refresh_saved_maps() -> void:
 	for child: Node in mapcreator_vbox.get_children():

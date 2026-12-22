@@ -31,9 +31,9 @@ func after_each() -> void:
 
 
 func _delete_if_exists(user_path: String) -> void:
-	var abs_path: String = ProjectSettings.globalize_path(user_path)
-	if FileAccess.file_exists(user_path):
-		DirAccess.remove_absolute(abs_path)
+	for path: String in [user_path, user_path + ".bak", user_path + ".corrupt"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _build_valid_map(name: String, width: int, height: int) -> MapData:

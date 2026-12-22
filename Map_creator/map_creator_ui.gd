@@ -1,5 +1,7 @@
 extends Control
 
+const SafeSceneLoader = preload("res://utils/safe_scene_loader.gd")
+
 signal zoom_changed(new_zoom: float)
 signal map_size_applied(new_width: int, new_height: int)
 signal tile_selected(tile_type: MapData.TileType)
@@ -56,13 +58,8 @@ func _ready() -> void:
 		test_button.pressed.connect(_on_test_button_pressed)
 
 func _on_back_button_pressed() ->void:
-	var scene_path: String = "res://Menu/Menu.tscn"
-	if ResourceLoader.exists(scene_path):
-		get_tree().change_scene_to_file(scene_path)
+	if SafeSceneLoader.change_scene(get_tree(), SafeSceneLoader.MENU_PATH) == OK:
 		Globals.menu_on = true
-	else:
-		GameLogger.error("MapCreatorUI", "Menu scene not found: " + scene_path)
-	pass
 
 func _on_zoom_slider_changed(value: float) -> void:
 	zoom_changed.emit(value)
